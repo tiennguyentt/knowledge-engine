@@ -37,7 +37,13 @@ def _tracked_files() -> list[str]:
 
 
 def test_no_tracked_sesskey_file():
-    hits = [p for p in _tracked_files() if Path(p).name == ".sesskey"]
+    hits = []
+    for rel in _tracked_files():
+        name = Path(rel).name
+        if name == ".sesskey" or name == "secrets.toml" or name == ".env":
+            hits.append(rel)
+        elif name.startswith(".env.") or name.endswith(".key"):
+            hits.append(rel)
     assert hits == []
 
 
