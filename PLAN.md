@@ -4,7 +4,7 @@ Build the approved prototype behavior into this Streamlit app. The reference is 
 
 GitHub `main` is `3e60947`, the merge of pull request 36. That is the base of this import. It is not an initial commit. PR1 therefore lands on that history. Later PRs stay under 400 changed lines. Each PR has its own Done-when check. Live model calls stay on the owner box. This VM uses mocked tests only. Do not read QA answer keys.
 
-UI screenshots and browser checks are at 1440 px and 390 px, including the README demo. Do not use 1280.
+UI screenshots and browser checks are at 1440 px and 390 px, including the README demo.
 
 ## Landing order
 
