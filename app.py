@@ -11,7 +11,6 @@ Live mode runs the real pipeline through any OpenAI-compatible endpoint
 """
 
 import json
-import os
 import re
 import time
 from pathlib import Path
@@ -25,16 +24,6 @@ from engine import compiler, drift, evals, handoff, ledger, sponsored, standards
 from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run
 from engine.schemas import DraftSpec
-from engine.session_key import resolve_session_key
-
-try:
-    _secrets_map = {k: st.secrets[k] for k in st.secrets}
-except Exception:
-    _secrets_map = {}
-os.environ.setdefault(
-    "STREAMLIT_SERVER_COOKIE_SECRET",
-    resolve_session_key(os.environ, _secrets_map),
-)
 
 st.set_page_config(page_title="Knowledge Engine", page_icon="assets/favicon.png", layout="wide")
 theme.inject()

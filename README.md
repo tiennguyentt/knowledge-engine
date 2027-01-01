@@ -75,9 +75,24 @@ streamlit run app.py
   and watch the agents argue.
 
 Configuration (optional, env vars): `LLM_BASE_URL`, `KNOWLEDGE_ENGINE_MODEL`,
-`STREAMLIT_SERVER_COOKIE_SECRET` (or Streamlit secret `cookie_secret`). If
-unset, a random cookie-signing key is generated in memory for this process
-and is never written into the repo.
+`STREAMLIT_SERVER_COOKIE_SECRET`. Streamlit reads the cookie-signing secret
+before `app.py` runs. Two settings reach signing. Set
+`STREAMLIT_SERVER_COOKIE_SECRET` in the environment before launch, or set
+`[auth].cookie_secret` in `.streamlit/secrets.toml`. If neither is set,
+Streamlit generates a random key when the server starts.
+
+```toml
+[auth]
+cookie_secret = "replace-me"
+redirect_uri = "http://localhost:8501/oauth2callback"
+```
+
+### Cookie secret rotation
+
+Any deploy that runs this app (Streamlit Community Cloud, another host, or a
+local `streamlit run`) must set a new `STREAMLIT_SERVER_COOKIE_SECRET`. Do
+not copy a value from git history. `.sesskey` was a FastHTML session file
+committed on public main in 54b66a6. Streamlit does not read it.
 
 ## Design notes
 
