@@ -112,9 +112,11 @@ Depends on: PR1 and PR7.
 
 Files: `config/models.json`, `engine/models.py`, `scripts/live_proof.py`, `tests/test_live_proof.py`.
 
-Change: Gemini writes. The judge is a separate agent step from a different model family. The writer model does not judge its own output. A same-family pair does not count.
+Change: Gemini writes. The judge is a separate agent step from a different model family. The writer model does not judge its own output. A same-family pair does not count. Add a small calibration set of cases with human verdicts. Run the judge on that set. Report judge-human agreement as matching verdicts divided by labelled cases. The stated bar is 0.80. Do not invent labels. The owner supplies the human verdicts.
 
-Done when: a mocked run records writer family `google` and a different judge family, and a same-family pair is rejected before any call.
+Done when: a mocked run records writer family `google` and a different judge family, a same-family pair is rejected before any call, and a mocked test checks that agreement is scored against the 0.80 bar when labels exist.
+
+Not proven: the owner-labelled calibration set, and the judge-human agreement number on that set. Those do not exist yet. Do not invent labels.
 
 ## PR10. Gate 4, AI fix cannot break a passing spec
 
