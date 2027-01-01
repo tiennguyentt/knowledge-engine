@@ -6,15 +6,18 @@ generic structure (telemetry, measured surfaces, feed) rather than the
 scripted case's exact numbers.
 """
 
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 WORKSPACES = ["Overview", "Debate", "Verify", "Sign-off"]
+APP_FILE = Path(__file__).resolve().parents[1] / "app.py"
 
 
 @pytest.fixture()
 def at() -> AppTest:
-    app = AppTest.from_file("app.py", default_timeout=60)
+    app = AppTest.from_file(str(APP_FILE), default_timeout=60)
     app.run()
     assert not app.exception, app.exception
     return app

@@ -74,7 +74,10 @@ streamlit run app.py
   the box; paste your key (`sk-or-...`), pick or type any model id, press run,
   and watch the agents argue.
 
-Configuration (optional, env vars): `LLM_BASE_URL`, `KNOWLEDGE_ENGINE_MODEL`.
+Configuration (optional, env vars): `LLM_BASE_URL`, `KNOWLEDGE_ENGINE_MODEL`,
+`STREAMLIT_SERVER_COOKIE_SECRET` (or Streamlit secret `cookie_secret`). If
+unset, a random cookie-signing key is generated in memory for this process
+and is never written into the repo.
 
 ## Design notes
 

@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .streamlit/secrets.toml
 .env
+.sesskey
 .DS_Store
 data/runs/live-*.json
 .planning/

@@ -6,6 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from engine.session_key import resolve_session_key
+
 REPO = Path(__file__).resolve().parents[1]
 APP_SUFFIXES = {".py", ".toml", ".yaml", ".yml", ".sh"}
 
@@ -27,6 +29,15 @@ def test_no_tracked_sesskey_file():
     assert hits == []
 
 
+def test_gitignore_covers_sesskey():
+    result = subprocess.run(
+        ["git", "check-ignore", "--", ".sesskey"],
+        cwd=REPO,
+        check=False,
+    )
+    assert result.returncode == 0
+
+
 def test_app_code_does_not_read_committed_key_file():
     hits: list[str] = []
     for rel in _tracked_files():
@@ -38,3 +49,34 @@ def test_app_code_does_not_read_committed_key_file():
         if _READ_KEY_FILE.search(text):
             hits.append(rel)
     assert hits == []
+
+
+def test_env_key_wins_over_secrets():
+    key = resolve_session_key(
+        {"SESSION_KEY": "from-env"},
+        {"cookie_secret": "from-secrets"},
+    )
+    assert key == "from-env"
+
+
+def test_secrets_used_when_env_empty():
+    key = resolve_session_key({}, {"cookie_secret": "from-secrets"})
+    assert key == "from-secrets"
+
+
+def test_nested_auth_cookie_secret():
+    key = resolve_session_key({}, {"auth": {"cookie_secret": "from-auth"}})
+    assert key == "from-auth"
+
+
+def test_blank_env_falls_through_to_secrets():
+    key = resolve_session_key({"SESSION_KEY": "  "}, {"cookie_secret": "from-secrets"})
+    assert key == "from-secrets"
+
+
+def test_generates_in_memory_and_does_not_write_a_key_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    key = resolve_session_key({}, None)
+    assert len(key) >= 32
+    assert not (tmp_path / ".sesskey").exists()
+    assert list(tmp_path.rglob(".sesskey")) == []
