@@ -2,7 +2,7 @@
 
 Build the approved prototype into this Streamlit app. The reference is prototype build 3, sha256 `2ae4910b7ffe1b653cc27b523a7f40e48b74c799ccb9eda850ec66d46d3113d7`. Do not ship the React canvas. Keep the prototype screens, flows, copy, and theme.
 
-This stack bases on pull request 37 at `ebcde15b`. GitHub `main` is `3e60947`. Live model calls stay on the owner box. This VM uses mocked tests only.
+This stack bases on pull request 37 at `8019efbb`. GitHub `main` is `3e60947`. Live model calls stay on the owner box. This VM uses mocked tests only.
 
 UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screenshot is extra evidence, not the Done-when test.
 
@@ -24,19 +24,20 @@ Each item is one GitHub pull request in this stack. Base is PR 37.
 
 1. This plan, the size check, and the engine import check.
 2. Data fixtures, provenance, and the moved doc checker.
-3. Contract, models, injection, and llm default.
-4. Eval split, held-out loader, stage model, and review panel.
-5. Writer schema, prompt hash, pipeline guards, and stages routed through `delimit_source`.
-6. Slice1 sample loader and the recorded `data/runs` files it lists.
-7. Quality gates.
-8. Provider adapters.
-9. Eval runner.
-10. Trust helpers.
-11. Document checks.
-12. Docs helpers and the restate card.
-13. Dashboard helpers.
-14. Story, stories, and chat helpers.
-15. Export bundle, evals view, and model card.
+3. `list_runs` skips junk files so the landing page still loads.
+4. Contract, models, injection, and llm default.
+5. Eval split, held-out loader, stage model, and review panel.
+6. Writer schema, prompt hash, pipeline guards, and stages routed through `delimit_source`.
+7. Slice1 sample loader and the recorded `data/runs` files it lists.
+8. Quality gates.
+9. Provider adapters.
+10. Eval runner.
+11. Trust helpers.
+12. Document checks.
+13. Docs helpers and the restate card.
+14. Dashboard helpers.
+15. Story, stories, and chat helpers.
+16. Export bundle, evals view, and model card.
 
 App wiring for export, evals, the model card, the sign-off guard, the writer schema, stories, and chat lands in the pull request that adds that module.
 
@@ -62,9 +63,17 @@ Generated docs stay Draft until Finalize. Each pack has Restate card, PRD, SAD, 
 
 Done when: `pytest tests/test_fixtures.py tests/test_check_docs.py -q` parses every fixture and every index path, and v1 AppTest still passes.
 
-## PR41. Contract, models, injection, llm
+## PR54. Landing list_runs
 
 Depends on: PR40.
+
+`list_runs` skips non-UTF-8 files, directories named `*.json`, and unreadable files. The landing page still loads. Tests fail if that filter is removed.
+
+Done when: `pytest tests/test_list_runs.py -q` still passes with a latin-1 file, a `*.json` directory, and an unreadable file in `data/runs`.
+
+## PR41. Contract, models, injection, llm
+
+Depends on: PR54.
 
 Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name that contains the closer. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. Add `uploads/spec-page-1141.tsx.txt` or stop citing it.
 
@@ -138,9 +147,9 @@ Done when: `pytest tests/test_doc_checks.py -q` fails on blank or duplicate deci
 
 Depends on: PR49.
 
-Restate card shows Goal, Success measure, and Decision rules with source quotes. Docs stay unwritten until the card is confirmed.
+Wire `engine.docs` and `engine.restate` into the app. Show the restate card. `write_docs` waits for a confirm step. `write_docs` must load northwind, rebalance, graduation, and support without a KeyError. `decision_rows` parses ID, Decision, Rationale, and Source, and never returns a blank ID or a blank source. `check_sample_docs({})` does not load recorded docs and report 0 failures. `docs_ready([])` is false.
 
-Done when: `pytest tests/test_restate_card.py -q` passes.
+Done when: `pytest tests/test_restate_card.py tests/test_docs.py -q` fails if those modules are removed or if `write_docs` skips confirm.
 
 ## PR51. Dashboard
 
