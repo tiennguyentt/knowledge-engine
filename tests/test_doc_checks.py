@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from engine.doc_checks import check_doc, check_doc_set, check_restate_card
+from engine.doc_checks import check_doc, check_doc_set, check_restate_card, source_text
 
 
 def _prd(decision_rows: str) -> str:
@@ -70,3 +70,7 @@ def test_restate_card_is_checked():
     text = Path("data/docset/generated/insurance/restate.md").read_text()
     assert check_restate_card(text) == []
     assert check_restate_card("no heading") != []
+
+
+def test_source_text_stays_inside_the_pack():
+    assert source_text("../secret.md") is None

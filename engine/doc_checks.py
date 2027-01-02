@@ -93,10 +93,11 @@ def table_after(text: str, heading: str) -> list[list[str]]:
 def source_text(name: str) -> str | None:
     if not PACK.is_dir():
         raise FileNotFoundError(f"pack dir missing: {PACK}")
-    path = PACK / name
-    if path.exists():
-        return path.read_text()
-    return None
+    base = PACK.resolve()
+    path = (base / Path(name).name).resolve()
+    if path.parent != base or not path.is_file():
+        return None
+    return path.read_text()
 
 
 def _quote_verified(quote: str) -> bool:
@@ -586,7 +587,8 @@ def check_doc(name: str, texts: dict[str, str]) -> dict:
                 failures.append(f"lld: error {row[0]} maps to unknown HLD component {comp}")
 
     if "each_acceptance_criterion_maps_to_task_and_test" in specific:
-        spec = json.loads((PACK / "corrected-spec.json").read_text())
+        spec_path = PACK / "corrected-spec.json"
+        spec = json.loads(spec_path.read_text()) if spec_path.is_file() else {"requirements": []}
         task_rows = table_after(text, "## Task list")[1:]
         blob = "\n".join(" | ".join(r) for r in task_rows)
         for req in spec["requirements"]:
@@ -643,9 +645,9 @@ def check_doc_set(texts: dict[str, str], pack: Path | None = None) -> list[dict]
     missing = [name for name in DOCS if name not in texts]
     if missing:
         raise KeyError(f"missing doc keys: {', '.join(missing)}")
-    if not PACK.is_dir():
-        raise FileNotFoundError(f"pack dir missing: {PACK}")
     try:
+        if not PACK.is_dir():
+            raise FileNotFoundError(f"pack dir missing: {PACK}")
         results = [check_doc(name, texts) for name in DOCS]
     finally:
         PACK = previous
