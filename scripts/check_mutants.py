@@ -19,7 +19,7 @@ MUTANTS = (
     ("engine/gates.py", "def gate_criteria_format", "    return []\n", "tests/test_gates.py"),
     ("engine/story.py", "def accept_improve", "    return spec\n", "tests/test_ai_fix_gate.py"),
     ("engine/debate.py", "def apply_amendments", "    return spec\n", "tests/test_ai_fix_gate.py"),
-    ("engine/eval_runner.py", "def build_model_card", "    return {\"independent\": True}\n", "tests/test_evals_screen.py"),
+    ("engine/export_github.py", "def build_model_card", "    return {\"independent\": True}\n", "tests/test_evals_screen.py"),
     ("engine/slice1.py", "def section_matches", "    return True\n", "tests/test_slice1.py"),
 )
 
