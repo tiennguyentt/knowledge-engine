@@ -10,11 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python scripts/check_engine_imports.py
+      - run: python scripts/check_mutants.py
+      - name: pr size
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_pr_size.py
       - name: no tracked secret files
         run: |
           python3 -c '
