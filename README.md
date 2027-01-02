@@ -94,6 +94,9 @@ local `streamlit run`) must set a new `STREAMLIT_SERVER_COOKIE_SECRET`. Do
 not copy a value from git history. `.sesskey` was a FastHTML session file
 committed on public main in 54b66a6. Streamlit does not read it.
 
+1. Check every deployment for the old key. If a host still signs with it, set a new `STREAMLIT_SERVER_COOKIE_SECRET` on that host.
+2. Record that the old key is retired.
+
 ## Design notes
 
 - **Provider-agnostic by construction.** Structured output is enforced

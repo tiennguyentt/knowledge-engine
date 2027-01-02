@@ -14,7 +14,7 @@ WORKSPACES = ["Overview", "Debate", "Verify", "Sign-off"]
 
 @pytest.fixture()
 def at() -> AppTest:
-    app = AppTest.from_file("../app.py", default_timeout=60)
+    app = AppTest.from_file("app.py", default_timeout=60)
     app.run()
     assert not app.exception, app.exception
     return app

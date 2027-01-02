@@ -20,13 +20,16 @@ jobs:
           python3 -c '
           from pathlib import Path
           import subprocess
+          import sys
+          sys.path.insert(0, ".")
+          from tests.blocked_secret_names import is_blocked_filename
           hits = []
           for raw in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
               if not raw:
                   continue
-              name = Path(raw.decode()).name
-              if name in {".sesskey", "secrets.toml", ".env"} or name.startswith(".env.") or name.endswith(".key"):
-                  hits.append(raw.decode())
+              rel = raw.decode()
+              if is_blocked_filename(Path(rel).name):
+                  hits.append(rel)
           assert hits == [], hits
           '
       - run: pytest tests/ -q
