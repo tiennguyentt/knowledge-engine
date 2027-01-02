@@ -8,7 +8,7 @@ UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screensh
 
 ## Size rule
 
-`scripts/check_pr_size.py` fails when a PR changes more than 400 lines of code against its base. `config/size-exempt-prefixes.txt` lists fixture path prefixes. Files under those prefixes that are not code (not `.py`, `.js`, `.ts`, `.tsx`, `.mjs`, `.cjs`) are exempt. Code files are never exempt.
+`scripts/check_pr_size.py` fails when a PR changes more than 400 lines of code against its base. `config/size-exempt-prefixes.txt` lists fixture path prefixes. Files under those prefixes that are not code (not `.py`, `.js`, `.ts`, `.tsx`, `.mjs`, `.cjs`) are exempt. Code files are never exempt. One existing oversized module may exceed 400 lines by itself; remaining code in that PR still has to stay under 400.
 
 ## Closed unit rule
 
@@ -16,7 +16,7 @@ Each head in this stack must import only `engine` modules that exist at or below
 
 ## Answer keys
 
-Product eval fixtures named `answer-key.json` come from the v2 prototype bundle `refs/bundle/cursor/writer-schema-gates-b6b4`. They are not independent QA keys. Do not read independent QA answer keys. Do not invent labels.
+Product eval fixtures named `answer-key.json` come from the v2 prototype bundle `refs/bundle/cursor/writer-schema-gates-b6b4`. They are not independent QA keys. Do not read independent QA answer keys. Do not invent labels. After the data pull request drops exact copies, four remain: `data/evals/andigi-answer-key.json` and `data/northwind{,-rebalance,-graduation}/answer-key.json`.
 
 ## Landing order
 
@@ -52,7 +52,7 @@ Done when: `pytest tests/test_pr_size.py tests/test_session_key.py -q` passes, `
 
 Depends on: PR38.
 
-Fixtures under `data/` are size-exempt when they are not code. Product `answer-key.json` files come from the v2 bundle packs. `data/evals/andigi-answer-key.json` is the insurance eval key. The six pack keys under `data/northwind*`, `data/docset/sources/{graduation,rebalance}`, and `data/docset/ke-sample-ops/pack` are pack planted-defect keys from the same bundle.
+Fixtures under `data/` are size-exempt when they are not code. Product `answer-key.json` files come from the v2 bundle packs. `data/evals/andigi-answer-key.json` is the insurance eval key (`run_path`, expected requirements). The three pack keys under `data/northwind{,-rebalance,-graduation}/` are planted-defect keys from the same bundle. Exact copies under `data/docset/` are removed.
 
 Move `check_docs.py` to `scripts/` and `test_check_docs.py` to `tests/` so CI runs them. Remove exact duplicate source files. Keep one copy per pack. Add `data/PROVENANCE.md`. Parse every remaining fixture. Check every `data/evals/index.json` path.
 
