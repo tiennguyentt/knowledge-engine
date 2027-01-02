@@ -64,3 +64,11 @@ def check_manifest(path: Path) -> None:
         raise SystemExit(
             "prompt hash mismatch: CI needs a live evaluation or new recordings"
         )
+
+
+def main() -> None:
+    check_manifest(ROOT / "data" / "evals" / "recording-manifest.json")
+
+
+if __name__ == "__main__":
+    main()
