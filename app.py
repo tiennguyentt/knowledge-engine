@@ -10,8 +10,11 @@ Live mode runs the real pipeline through any OpenAI-compatible endpoint
 (OpenRouter by default) with a key you provide, streaming real tokens.
 """
 
+import base64
+import html as html_module
 import json
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -21,16 +24,33 @@ import streamlit.components.v1 as components
 import intro
 import theme
 from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team, timemachine
-from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
-from engine.chat import render_recorded_chat
 from engine.dashboard import render_dashboard
-from engine.evals_view import render_evals
-from engine.export_github import render_export
 from engine.model_card import render_model_card
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
 from engine.restate import render_restate_card
 from engine.schemas import DraftSpec
+from engine.settings import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS
 from engine.stories import render_stories
+
+_DL = st.download_button
+
+
+def offer_download(label, data, file_name=None, mime="application/octet-stream", **kwargs):
+    name = file_name or kwargs.pop("file_name", "download.bin")
+    if sys.platform == "emscripten" and not kwargs.get("disabled"):
+        raw = data if isinstance(data, (bytes, bytearray)) else str(data).encode("utf-8")
+        payload = base64.b64encode(bytes(raw)).decode("ascii")
+        href = f"data:{html_module.escape(str(mime or 'application/octet-stream'), quote=True)};base64,{payload}"
+        st.markdown(
+            f'<a class="ke-download" download="{html_module.escape(str(name), quote=True)}" href="{href}">'
+            f"{html_module.escape(str(label))}</a>",
+            unsafe_allow_html=True,
+        )
+        return
+    return _DL(label, data, file_name=name, mime=mime, **kwargs)
+
+
+st.download_button = offer_download
 
 st.set_page_config(page_title="Knowledge Engine", page_icon="assets/favicon.png", layout="wide")
 theme.inject()
@@ -88,6 +108,7 @@ with st.sidebar:
         st.session_state["workspace"] = "Overview"
         st.session_state["_live_result"] = False
         st.session_state["view"] = "demo"
+        st.query_params["view"] = "Overview"
         st.rerun()
     if st.button(":material/arrow_back: What this system solves", use_container_width=True):
         st.session_state["view"] = "intro"
@@ -1020,6 +1041,8 @@ def _handle_human_message(run: dict, prompt: str) -> None:
         return
     s = run["stages"]
     from engine.schemas import Turn as TurnSchema
+    from engine.llm import LLM
+
     llm = LLM(api_key=api_key_, model=sponsored.SPONSORED_MODEL, token_budget=sponsored.PER_RUN_TOKEN_BUDGET)
     try:
         turn = llm.complete_json(
@@ -1046,6 +1069,29 @@ def _handle_human_message(run: dict, prompt: str) -> None:
 # cold viewer lands on what the system *found*, not a chat frame. "Debate" is
 # the argument that produced the fixes, reachable on demand, never the front door.
 WORKSPACES = ["Overview", "Debate", "Verify", "Sign-off"]
+TRACE_TABS = ["Grading D1–D5", "Debate (full roster)", "Evidence wiki", "Spec before/after", "Advisor"]
+
+
+def _qp(name: str) -> str:
+    raw = st.query_params.get(name) or ""
+    return raw if isinstance(raw, str) else (raw[0] if raw else "")
+
+
+def apply_query_workspace() -> None:
+    if _qp("view") in WORKSPACES:
+        st.session_state["workspace"] = _qp("view")
+
+
+def on_workspace_change() -> None:
+    view = st.session_state.get("workspace") or "Overview"
+    if _qp("view") != view:
+        st.query_params["view"] = view
+
+
+def on_trace_tab_change() -> None:
+    label = st.session_state.get("trace_tab") or TRACE_TABS[0]
+    if _qp("tab") != label:
+        st.query_params["tab"] = label
 
 
 def render_run_bar(run: dict) -> str:
@@ -1076,8 +1122,15 @@ def render_run_bar(run: dict) -> str:
         help="Verify it yourself: the full run as JSON, every model call, prompt, token "
              "count and timestamp. Don't trust the label; inspect the data (or run your own live).",
     )
-    ws = st.radio("workspace", WORKSPACES, horizontal=True, label_visibility="collapsed",
-                  key="workspace")
+    apply_query_workspace()
+    ws = st.radio(
+        "workspace",
+        WORKSPACES,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="workspace",
+        on_change=on_workspace_change,
+    )
     return ws
 
 
@@ -1275,7 +1328,8 @@ def render_trace(run: dict) -> None:
     )
     st.markdown(f'<div class="se-stepper">{stepper}<span class="se-step-arrow"> · max 3 grading rounds, else BLOCKED</span></div>', unsafe_allow_html=True)
 
-    tabs = st.tabs(["Grading D1–D5", "Debate (full roster)", "Evidence wiki", "Spec before/after", "Advisor"])
+    st.session_state["trace_tab"] = _qp("tab") if _qp("tab") in TRACE_TABS else TRACE_TABS[0]
+    tabs = st.tabs(TRACE_TABS, key="trace_tab", on_change=on_trace_tab_change)
 
     with tabs[0]:
         for rnd, key in (("round 1", "grade_round1"), ("round 2 (post-debate)", "grade_round2")):
@@ -1436,6 +1490,8 @@ def render_live(sponsored_run: bool = False) -> None:
                 st.info(f"BYO evidence pack: {len(names)} evidence files, no draft spec, the engine "
                         "will draft a spec from your evidence first, then red-team its own draft · "
                         "processed in this session only")
+
+    from engine.llm import LLM
 
     llm = LLM(api_key=eff_key, model=eff_model, base_url=eff_base, token_budget=eff_budget)
 
@@ -1623,9 +1679,14 @@ else:
                 render_restate_card(st, _run)
                 render_stories(st, _run)
             elif ws == "Debate":
+                from engine.chat import render_recorded_chat
+
                 render_chat(_run)
                 render_recorded_chat(st, _run)
             elif ws == "Verify":
+                from engine.evals_view import render_evals
+                from engine.export_github import render_export
+
                 render_shipped_feature(_run)
                 render_evals(st, _run)
                 render_model_card(st, _run)

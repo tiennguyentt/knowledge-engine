@@ -6,8 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from engine.llm import DEFAULT_BASE_URL
 from engine.models import load_models
+from engine.settings import DEFAULT_BASE_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_FILES = (

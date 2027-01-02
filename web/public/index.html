@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <title>Knowledge Engine</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css"
+    />
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+      #boot {
+        font-family: Inter, system-ui, sans-serif;
+        padding: 24px;
+        color: #0b1117;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <p id="boot">
+        Loading Knowledge Engine in the browser. First load downloads Python.
+      </p>
+    </div>
+    <script type="module">
+      import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input && typeof input === "object" && "url" in input
+              ? String(input.url)
+              : String(input);
+        if (url.includes("stlite.invalid")) {
+          return Promise.resolve(new Response("", { status: 404 }));
+        }
+        return nativeFetch(input, init);
+      };
+
+      window.__keLoadStarted = performance.now();
+      mount(
+        {
+          requirements: ["pydantic", "pyyaml"],
+          entrypoint: "app.py",
+          archives: [{ url: "./ke-app.zip", format: "zip" }],
+          streamlitConfig: {
+            "client.toolbarMode": "viewer",
+            "server.headless": true,
+            "server.enableStaticServing": true,
+            "browser.gatherUsageStats": false,
+          },
+        },
+        document.getElementById("root"),
+      );
+    </script>
+  </body>
+</html>

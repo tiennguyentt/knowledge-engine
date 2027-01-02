@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from engine.doc_checks import check_doc_set
@@ -27,6 +28,15 @@ PACK_FROM_EVIDENCE = {
 DOC_NAMES = ("prd", "sad", "hld", "lld", "tasks")
 DOC_LABELS = {"prd": "PRD", "sad": "SAD", "hld": "HLD", "lld": "LLD", "tasks": "Tasks"}
 PARENT_OF = {"prd": None, "sad": "prd", "hld": "sad", "lld": "hld", "tasks": "lld"}
+REL_MD_LINK = re.compile(
+    r"\[([^\]]+)\]\((?!https?:)(?!mailto:)(?!#)([^)]+\.md(?:#[^)]*)?)\)",
+    re.I,
+)
+
+
+def drop_relative_doc_links(text: str) -> str:
+    """Keep the label. Drop relative .md hrefs so Worker paths are not fetched."""
+    return REL_MD_LINK.sub(r"\1", text)
 
 
 def source_pack(sample_id: str) -> Path:
@@ -46,7 +56,8 @@ def load_recorded_docs(sample_id: str) -> dict[str, str]:
     docs = {}
     for name in DOC_NAMES:
         path = folder / f"{name}.md"
-        docs[name] = path.read_text(encoding="utf-8") if path.exists() else ""
+        raw = path.read_text(encoding="utf-8") if path.exists() else ""
+        docs[name] = drop_relative_doc_links(raw)
     return docs
 
 
