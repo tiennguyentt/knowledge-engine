@@ -167,42 +167,69 @@ REQUEST_TIMEOUT_SEC = 8.0
 _BOUND = re.compile(r"Uvicorn server started on 127\.0\.0\.1:(\d+)")
 
 
-def _wait_bound_port(log_path: Path, deadline: float) -> int:
+def _remaining(deadline: float) -> float:
+    left = deadline - time.time()
+    if left <= 0:
+        raise TimeoutError("server test deadline")
+    return left
+
+
+def _wait_bound_port(
+    proc: subprocess.Popen,
+    log_path: Path,
+    deadline: float,
+) -> int:
     last = "empty-log"
-    while time.time() < deadline:
+    while True:
+        code = proc.poll()
         text = log_path.read_text(encoding="utf-8", errors="replace")
+        if code is not None:
+            raise AssertionError(
+                f"server exited {code} before bind: {text[-200:] or last}"
+            )
         match = _BOUND.search(text)
         if match:
             return int(match.group(1))
         if text:
             last = text[-200:]
-        time.sleep(0.05)
-    raise TimeoutError(f"server did not bind: {last}")
+        left = _remaining(deadline)
+        time.sleep(min(0.05, left))
 
 
 def _wait_url(url: str, deadline: float) -> str:
     last = ""
-    while time.time() < deadline:
+    while True:
+        left = _remaining(deadline)
         try:
-            with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT_SEC) as resp:
+            with urllib.request.urlopen(
+                url, timeout=min(REQUEST_TIMEOUT_SEC, left)
+            ) as resp:
                 return resp.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
             raise AssertionError(f"{url} HTTP {exc.code}: {body.strip()}") from None
         except Exception as exc:
             last = type(exc).__name__
-            time.sleep(0.2)
-    raise TimeoutError(f"{url} not up: {last}")
+            left = deadline - time.time()
+            if left <= 0:
+                raise TimeoutError(f"server test deadline: {url} not up: {last}") from None
+            time.sleep(min(0.2, left))
 
 
-def _stop_server(proc: subprocess.Popen) -> None:
-    if proc.poll() is None:
-        proc.terminate()
-    try:
-        proc.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait(timeout=5)
+def _stop_server(proc: subprocess.Popen, deadline: float) -> None:
+    if proc.poll() is not None:
+        return
+    proc.terminate()
+    left = deadline - time.time()
+    if left > 0:
+        try:
+            proc.wait(timeout=left)
+            return
+        except subprocess.TimeoutExpired:
+            pass
+    proc.kill()
+    left = deadline - time.time()
+    proc.wait(timeout=max(left, 0.1))
 
 
 def _run_real_app(
@@ -239,23 +266,26 @@ def _run_real_app(
         "true",
         "--browser.gatherUsageStats",
         "false",
+        "--logger.level",
+        "info",
     ]
     if secrets_toml is not None:
         cmd.extend(["--secrets.files", str(tmp_path / ".streamlit" / "secrets.toml")])
     deadline = time.time() + SERVER_DEADLINE_SEC
     log_path = tmp_path / "server.err"
     log_file = log_path.open("wb")
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(REPO),
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=log_file,
-    )
+    proc: subprocess.Popen | None = None
     failure: Exception | None = None
     result: dict | None = None
     try:
-        port = _wait_bound_port(log_path, deadline)
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(REPO),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=log_file,
+        )
+        port = _wait_bound_port(proc, log_path, deadline)
         _wait_url(f"http://127.0.0.1:{port}/_stcore/health", deadline)
         hash_file.unlink(missing_ok=True)
         body = _wait_url(
@@ -267,12 +297,12 @@ def _run_real_app(
     except Exception as exc:
         failure = exc
     finally:
-        _stop_server(proc)
+        if proc is not None:
+            _stop_server(proc, deadline)
         log_file.close()
     if failure is not None:
-        err = log_path.read_text(encoding="utf-8", errors="replace")
-        detail = err[-4000:] or f"{type(failure).__name__}: {failure}"
-        raise AssertionError(detail) from None
+        err = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
+        raise AssertionError(f"{type(failure).__name__}: {failure}\n{err}") from failure
     assert result is not None
     return result
 
