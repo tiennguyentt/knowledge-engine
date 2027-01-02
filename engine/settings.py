@@ -1,5 +1,3 @@
-"""Process settings that do not import a model client."""
-
 from __future__ import annotations
 
 import json
@@ -10,13 +8,7 @@ FALLBACK_MODEL = "deepseek/deepseek-chat"
 FALLBACK_BASE_URL = "https://openrouter.ai/api/v1"
 MODELS_CONFIG = Path(__file__).resolve().parent.parent / "config" / "models.json"
 REQUEST_TIMEOUT = 120.0
-SUGGESTED_MODELS = [
-    "deepseek/deepseek-chat", "google/gemini-2.0-flash-001",
-    "qwen/qwen-2.5-72b-instruct", "meta-llama/llama-3.3-70b-instruct",
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "nvidia/nemotron-3-nano-30b-a3b:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-]
+SUGGESTED_MODELS = ["deepseek/deepseek-chat", "google/gemini-2.0-flash-001", "qwen/qwen-2.5-72b-instruct", "meta-llama/llama-3.3-70b-instruct", "nvidia/nemotron-3-super-120b-a12b:free", "nvidia/nemotron-3-nano-30b-a3b:free", "nvidia/nemotron-3-ultra-550b-a55b:free"]
 
 
 def _load_dotenv() -> None:

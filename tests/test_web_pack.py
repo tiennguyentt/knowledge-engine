@@ -55,7 +55,7 @@ def test_pack_excludes_planted_secret_files(tmp_path, monkeypatch):
 
 
 def test_worker_unknown_paths_use_a_404_page():
-    config = (ROOT / "web" / "wrangler.jsonc").read_text(encoding="utf-8")
+    config = (ROOT / "web" / "wrangler.json").read_text(encoding="utf-8")
     assert '"not_found_handling": "404-page"' in config
     assert '"single-page-application"' not in config
-    assert "Not found" in (ROOT / "web" / "public" / "404.html").read_text(encoding="utf-8")
+    assert "Not found" in (ROOT / "web" / "404.txt").read_text(encoding="utf-8")

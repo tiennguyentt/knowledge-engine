@@ -42,6 +42,9 @@ def included(rel: Path) -> bool:
 
 def main() -> None:
     PUBLIC.mkdir(parents=True, exist_ok=True)
+    web = Path(__file__).resolve().parents[1]
+    for src, dest in (("index.txt", "index.html"), ("404.txt", "404.html"), ("headers.txt", "_headers")):
+        (PUBLIC / dest).write_text((web / src).read_text(encoding="utf-8"), encoding="utf-8")
     if ZIP_PATH.exists():
         ZIP_PATH.unlink()
     with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:
