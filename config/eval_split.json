@@ -1,0 +1,67 @@
+{
+  "frozen_on": "31 Dec 2026",
+  "quality_gates": [
+    "citation_support_precision",
+    "source_claim_coverage",
+    "missing_fact_handling",
+    "acceptance_criteria_testability"
+  ],
+  "quality_cases": [
+    "support-corrected",
+    "payments-corrected",
+    "operations-corrected",
+    "northwind-corrected",
+    "northwind-rebalance-corrected",
+    "northwind-graduation-corrected"
+  ],
+  "detection_cases": [
+    "insurance-draft",
+    "insurance-recorded",
+    "support-draft",
+    "payments-draft",
+    "operations-draft",
+    "northwind-draft",
+    "northwind-rebalance-draft",
+    "northwind-graduation-draft"
+  ],
+  "other_gates": [
+    "planted_conflict_recall",
+    "false_ready_rate",
+    "requirement_criteria_consistency",
+    "unconfirmed_assumption_rate"
+  ],
+  "other_cases": [
+    "insurance-draft",
+    "insurance-recorded",
+    "support-draft",
+    "support-corrected",
+    "payments-draft",
+    "payments-corrected",
+    "operations-draft",
+    "operations-corrected",
+    "northwind-draft",
+    "northwind-corrected",
+    "northwind-rebalance-draft",
+    "northwind-rebalance-corrected",
+    "northwind-graduation-draft",
+    "northwind-graduation-corrected"
+  ],
+  "information_cases": [
+    "insurance-draft",
+    "insurance-recorded",
+    "support-draft",
+    "support-corrected",
+    "payments-draft",
+    "payments-corrected",
+    "operations-draft",
+    "operations-corrected",
+    "northwind-draft",
+    "northwind-corrected",
+    "northwind-rebalance-draft",
+    "northwind-rebalance-corrected",
+    "northwind-graduation-draft",
+    "northwind-graduation-corrected"
+  ],
+  "information_label": "Information only. Includes drafts with planted defects. Does not gate.",
+  "detection_bar": 0.0
+}
