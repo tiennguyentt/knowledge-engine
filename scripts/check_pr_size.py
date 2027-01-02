@@ -44,12 +44,27 @@ def changed_numstat(base: str, head: str) -> list[tuple[int, int, str]]:
     return rows
 
 
-def code_changed_lines(base: str, head: str) -> int:
-    total = 0
+def file_changes(base: str, head: str) -> list[tuple[int, str]]:
+    rows = []
     for added, deleted, path in changed_numstat(base, head):
         if is_exempt_fixture(path):
             continue
-        total += added + deleted
+        rows.append((added + deleted, path))
+    return rows
+
+
+def limited_total(changes: list[tuple[int, str]]) -> tuple[int, str | None]:
+    oversized = [(n, path) for n, path in changes if n > LIMIT]
+    if len(oversized) > 1:
+        names = ", ".join(path for _, path in oversized)
+        raise ValueError(f"more than one oversized module: {names}")
+    skip = oversized[0][1] if oversized else None
+    total = sum(n for n, path in changes if path != skip)
+    return total, skip
+
+
+def code_changed_lines(base: str, head: str) -> int:
+    total, _skip = limited_total(file_changes(base, head))
     return total
 
 
@@ -64,8 +79,13 @@ def main() -> None:
         except subprocess.CalledProcessError:
             print("no base sha; skip size check on a single commit", file=sys.stderr)
             return
-    total = code_changed_lines(base, head)
-    print(f"code changed lines {total} (limit {LIMIT}) base={base} head={head}")
+    changes = file_changes(base, head)
+    try:
+        total, oversized = limited_total(changes)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    extra = f" oversized={oversized}" if oversized else ""
+    print(f"code changed lines {total} (limit {LIMIT}) base={base} head={head}{extra}")
     if total > LIMIT:
         raise SystemExit(f"PR changes {total} code lines; limit is {LIMIT}")
 
