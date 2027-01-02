@@ -449,26 +449,27 @@ def check_citations(run: dict, spec: dict | None = None) -> list[dict]:
                     "message": f"{req['id']} cites {cid}, which is not in this run.",
                 })
                 continue
-            source = (claim.get("sources") or [{}])[0]
-            quote = source.get("quote", "")
-            source_file = source.get("source_file", "")
-            source_text = sources.get(source_file, "")
-            if not quote_in_source(
-                quote,
-                source_text,
-                speaker=source.get("speaker") or "",
-                locator=source.get("locator") or "",
-            ):
-                findings.append({
-                    "id": f"quote-missing-{req['id']}-{cid}",
-                    "requirement_id": req["id"],
-                    "claim_id": cid,
-                    "severity": "critical",
-                    "kind": "quote-missing",
-                    "message": f"{req['id']} cites {cid}, but the quote is not in {source_file}.",
-                    "quote": quote,
-                    "source_file": source_file,
-                })
+            source_rows = claim.get("sources") or [{}]
+            source = source_rows[0]
+            for src in source_rows:
+                quote = src.get("quote", "")
+                source_file = src.get("source_file", "")
+                if not quote_in_source(
+                    quote,
+                    sources.get(source_file, ""),
+                    speaker=src.get("speaker") or "",
+                    locator=src.get("locator") or "",
+                ):
+                    findings.append({
+                        "id": f"quote-missing-{req['id']}-{cid}-{source_file}",
+                        "requirement_id": req["id"],
+                        "claim_id": cid,
+                        "severity": "critical",
+                        "kind": "quote-missing",
+                        "message": f"{req['id']} cites {cid}, but the quote is not in {source_file}.",
+                        "quote": quote,
+                        "source_file": source_file,
+                    })
             ok, reason = citation_supports(req, claim, conflicts)
             if not ok:
                 findings.append({
@@ -478,9 +479,9 @@ def check_citations(run: dict, spec: dict | None = None) -> list[dict]:
                     "severity": "critical",
                     "kind": "citation-support",
                     "message": f"{req['id']} cites {cid}. {reason}",
-                    "quote": quote,
+                    "quote": source.get("quote", ""),
                     "speaker": source.get("speaker", ""),
-                    "source_file": source_file,
+                    "source_file": source.get("source_file", ""),
                     "locator": source.get("locator", ""),
                 })
         for extra in req.get("citations") or []:

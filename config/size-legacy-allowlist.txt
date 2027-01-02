@@ -2,4 +2,12 @@
 scripts/check_docs.py	imported v2 doc checker; PR 49 keeps one implementation
 config/models.json	imported v2 writer and judge catalog
 config/eval_split.json	imported v2 eval split catalog
+engine/slice1.py	imported v2 recorded sample loader
+engine/eval_runner.py	imported v2 eval runner
+engine/trust.py	imported v2 trust scoring
+engine/doc_checks.py	imported v2 document checker
+engine/dashboard.py	imported v2 dashboard helpers
+engine/story.py	imported v2 story helpers
+engine/export_github.py	imported v2 export bundle
+
 

@@ -98,6 +98,24 @@ def test_invented_secondary_citation_is_flagged():
     assert any("invented" in (hit.get("message") or "").lower() or hit.get("kind") == "citation-support" for hit in hits)
 
 
+def test_second_source_quote_is_checked():
+    run = load_bundled_run("insurance")
+    wiki = ((run.get("stages") or {}).get("wiki") or {})
+    claim = (wiki.get("claims") or [{}])[0]
+    claim.setdefault("sources", [{}])
+    claim["sources"].append({"source_file": "policy-claims-handling.md", "quote": "Invented second-source quote."})
+    spec = {
+        "requirements": [{
+            "id": "R1",
+            "title": "FNOL",
+            "statement": "Customers file the loss in the app.",
+            "source_claim_ids": [claim["id"]],
+        }]
+    }
+    hits = check_citations(run, spec)
+    assert any(hit.get("kind") == "quote-missing" and "Invented second-source" in (hit.get("quote") or "") for hit in hits)
+
+
 def _sourced_spec(statement: str) -> DraftSpec:
     return DraftSpec(
         feature_name="t",
