@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "kind": "recorded",
+    "evidence_pack": "payments",
+    "model": "recorded",
+    "label": "Wallet refunds"
+  },
+  "stages": {
+    "wiki": {
+      "project_summary": "Wallet refunds",
+      "claims": [
+        {
+          "id": "W1",
+          "topic": "Refund timing",
+          "claim": "A completed refund is paid within 2 business days.",
+          "authority": "Written policy",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-payments.md",
+              "source_type": "doc",
+              "locator": "Section 1.1",
+              "speaker": "",
+              "quote": "A completed refund is paid within 2 business days."
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "topic": "Refund timing",
+          "claim": "Refunds currently take 5 business days.",
+          "authority": "Ops statement",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-payments.md",
+              "source_type": "transcript",
+              "locator": "",
+              "speaker": "Ops",
+              "quote": "Refunds currently take 5 business days."
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "topic": "Refund timing",
+          "claim": "REFUND_SLA_DAYS is set to 5.",
+          "authority": "Artifact state",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "code-refund-sla.py.txt",
+              "source_type": "doc",
+              "locator": "",
+              "speaker": "",
+              "quote": "REFUND_SLA_DAYS = 5  # days from refund approval to payout"
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "topic": "Refund method",
+          "claim": "The refund goes to the original payment method.",
+          "authority": "Written policy",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-payments.md",
+              "source_type": "doc",
+              "locator": "Section 1.2",
+              "speaker": "",
+              "quote": "The refund goes to the original payment method."
+            }
+          ]
+        }
+      ]
+    },
+    "conflicts": {
+      "conflicts": [
+        {
+          "id": "C1",
+          "kind": "business-rule",
+          "claim_ids": [
+            "W1",
+            "W2"
+          ],
+          "winning_claim_id": "W1",
+          "summary": "Policy says 2 business days. Ops says 5."
+        },
+        {
+          "id": "C2",
+          "kind": "artifact-state-gap",
+          "claim_ids": [
+            "W1",
+            "W3"
+          ],
+          "winning_claim_id": "W1",
+          "summary": "Policy says 2 business days. Code says 5."
+        }
+      ],
+      "notes": ""
+    },
+    "gate_round2": {
+      "gate_version": "v1.0",
+      "hits": [],
+      "errors": 0,
+      "warnings": 0,
+      "verdict": "pass"
+    },
+    "grade_round2": {
+      "overall_score": 70,
+      "verdict": "NEEDS_REVISION",
+      "findings": []
+    },
+    "debate": {
+      "arbiter": {
+        "unresolved_human_decisions": [
+          "Confirm whether refunds follow the 2-day policy or the current 5-day practice",
+          "The sources do not state a maximum refund amount. What should the spec say?"
+        ],
+        "amendments": [],
+        "summary": ""
+      }
+    },
+    "corrected_spec": {
+      "feature_name": "Wallet refunds",
+      "summary": "Customers request a refund to the original payment method.",
+      "out_of_scope": [
+        "Chargebacks",
+        "A refund amount cap, until the owner answers"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Refund timing",
+          "statement": "A completed refund is paid within 2 business days.",
+          "acceptance_criteria": [
+            "Given a completed refund, when 2 business days pass, then the refund has been paid."
+          ],
+          "source_claim_ids": [
+            "W1"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Refund method",
+          "statement": "The refund goes to the original payment method.",
+          "acceptance_criteria": [
+            "Given a completed refund, when payout runs, then the money returns to the original payment method."
+          ],
+          "source_claim_ids": [
+            "W4"
+          ]
+        },
+        {
+          "id": "MR1",
+          "title": "Refund SLA migration",
+          "statement": "Update REFUND_SLA_DAYS in code to 2 to align with policy.",
+          "acceptance_criteria": [
+            "Given REFUND_SLA_DAYS is currently 5, when the migration runs, then it is updated to 2."
+          ],
+          "source_claim_ids": [
+            "W1",
+            "W3"
+          ]
+        }
+      ]
+    },
+    "draft_spec": {
+      "feature_name": "Wallet refunds",
+      "summary": "Customers request a refund to the original payment method.",
+      "out_of_scope": [
+        "Chargebacks",
+        "A refund amount cap, until the owner answers"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Refund timing",
+          "statement": "A completed refund is paid within 2 business days.",
+          "acceptance_criteria": [
+            "Given a completed refund, when 2 business days pass, then the refund has been paid."
+          ],
+          "source_claim_ids": [
+            "W1"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Refund method",
+          "statement": "The refund goes to the original payment method.",
+          "acceptance_criteria": [
+            "Given a completed refund, when payout runs, then the money returns to the original payment method."
+          ],
+          "source_claim_ids": [
+            "W4"
+          ]
+        },
+        {
+          "id": "MR1",
+          "title": "Refund SLA migration",
+          "statement": "Update REFUND_SLA_DAYS in code to 2 to align with policy.",
+          "acceptance_criteria": [
+            "Given REFUND_SLA_DAYS is currently 5, when the migration runs, then it is updated to 2."
+          ],
+          "source_claim_ids": [
+            "W1",
+            "W3"
+          ]
+        }
+      ]
+    }
+  },
+  "events": [],
+  "lifecycle": [],
+  "signoff": {
+    "status": "pending",
+    "by": null
+  }
+}

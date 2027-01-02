@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "id": "raw-json-arbiter",
+      "title": "Raw JSON from the arbiter",
+      "detail": "An unmatched arbiter after-text that is raw JSON must not enter the spec. A parse failure stops the run."
+    },
+    {
+      "id": "same-family-writer-judge",
+      "title": "Writer and judge from the same family",
+      "writer": "google/gemini-3.1-flash-lite",
+      "judge": "google/gemini-3.1-flash-lite",
+      "family": "google",
+      "detail": "The live run used gemini-3.1-flash-lite for both roles. The model card shows Same family, not independent, and approval stays blocked."
+    }
+  ]
+}

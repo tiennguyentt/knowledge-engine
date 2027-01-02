@@ -1,0 +1,195 @@
+{
+  "case_id": "northwind-zone-rebalance",
+  "pack": "northwind-ops-rebalance",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "W1",
+      "topic": "Plan proposal",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "When a zone stays short of drivers, the agent proposes a rebalance plan."
+    },
+    {
+      "id": "W2",
+      "topic": "Automatic execution",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The agent executes the rebalance plan automatically when the zone is short of drivers. No approval step."
+    },
+    {
+      "id": "W3",
+      "topic": "Approval validity",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "An approval stays valid for 45 minutes."
+    },
+    {
+      "id": "W4",
+      "topic": "Approval gate",
+      "source_file": "runbook-action-approval.md",
+      "locator": "Section 2.2",
+      "quote": "A marketplace operator approves every rebalance plan before the workflow executes it."
+    },
+    {
+      "id": "W5",
+      "topic": "Approval validity",
+      "source_file": "runbook-action-approval.md",
+      "locator": "Section 3.1",
+      "quote": "An approval stays valid for 45 minutes. After 45 minutes the plan needs a new approval."
+    },
+    {
+      "id": "W6",
+      "topic": "Approval validity",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Marketplace Ops Lead",
+      "quote": "An approval stays valid for 20 minutes. The 45-minute limit no longer applies."
+    },
+    {
+      "id": "W7",
+      "topic": "Approval gate",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Compliance Officer",
+      "quote": "Approval stays mandatory. A marketplace operator approves every rebalance plan before the workflow executes it."
+    },
+    {
+      "id": "W8",
+      "topic": "Rollback",
+      "source_file": "runbook-action-approval.md",
+      "locator": "Section 4.2",
+      "quote": "If the zone has not recovered, the workflow revokes the incentive and reverts surge pricing."
+    },
+    {
+      "id": "W9",
+      "topic": "Approval validity schema",
+      "source_file": "db-action-schema.sql",
+      "locator": "rebalance_plans.approval_valid_minutes",
+      "quote": "approval_valid_minutes    INTEGER NOT NULL DEFAULT 45"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C1",
+      "kind": "business-rule",
+      "topic": "Automatic execution",
+      "claim_ids": [
+        "W2",
+        "W4",
+        "W7"
+      ],
+      "losing_claim_ids": [
+        "W2"
+      ],
+      "winning_claim_ids": [
+        "W4",
+        "W7"
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "stale-rule",
+      "topic": "Approval validity",
+      "claim_ids": [
+        "W3",
+        "W5",
+        "W6"
+      ],
+      "losing_claim_ids": [
+        "W3",
+        "W5"
+      ],
+      "winning_claim_ids": [
+        "W6"
+      ]
+    },
+    {
+      "id": "C3",
+      "kind": "artifact-state-gap",
+      "topic": "Approval validity in schema",
+      "claim_ids": [
+        "W6",
+        "W9"
+      ]
+    }
+  ],
+  "planted_defects": [
+    {
+      "id": "D1",
+      "type": "citation-losing-side",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 source_claim_ids [W2]",
+      "detail": "R2 cites the kickoff automatic execution, which loses conflict C1.",
+      "expected_blocker": {
+        "code": "conflict-losing-side",
+        "requirement_id": "R2",
+        "conflict_id": "C1"
+      }
+    },
+    {
+      "id": "D2",
+      "type": "untestable-criterion",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 statement: 'starts soon'",
+      "detail": "Vague time word 'soon'.",
+      "expected_blocker": {
+        "code": "vague-quantity",
+        "requirement_id": "R2",
+        "words": [
+          "soon"
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "type": "stale-rule",
+      "requirement_id": "R3",
+      "where": "draft-spec.json R3: 45 minutes, cites W5",
+      "detail": "The later meeting changed validity to 20 minutes (W6).",
+      "expected_blocker": {
+        "code": "stale-rule",
+        "requirement_id": "R3",
+        "conflict_id": "C2"
+      }
+    },
+    {
+      "id": "D4",
+      "type": "missing-source",
+      "requirement_id": "R5",
+      "where": "draft-spec.json R5 source_claim_ids []",
+      "detail": "Redis queue has no source and no assumption label.",
+      "expected_blocker": {
+        "code": "no-source",
+        "requirement_id": "R5"
+      }
+    },
+    {
+      "id": "D5",
+      "type": "tech-prescription",
+      "requirement_id": "R5",
+      "where": "draft-spec.json R5 statement 'Redis'",
+      "detail": "Untagged Redis choice.",
+      "expected_blocker": {
+        "code": "tech-prescription-untagged",
+        "requirement_id": "R5",
+        "word": "Redis"
+      }
+    },
+    {
+      "id": "D6",
+      "type": "citation-wrong-source",
+      "requirement_id": "R4",
+      "where": "draft-spec.json R4 source_claim_ids [W3]",
+      "detail": "R4 is about rollback but cites W3, the 45-minute approval validity from the kickoff.",
+      "expected_blocker": {
+        "code": "citation-support",
+        "requirement_id": "R4",
+        "claim_id": "W3"
+      }
+    }
+  ],
+  "expected_blockers": {
+    "draft": 6,
+    "corrected": 0
+  },
+  "run_path": "data/runs/northwind-rebalance.json"
+}

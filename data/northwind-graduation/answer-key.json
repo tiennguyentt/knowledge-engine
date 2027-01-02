@@ -1,0 +1,192 @@
+{
+  "case_id": "northwind-automation-graduation",
+  "pack": "northwind-ops-graduation",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "W1",
+      "topic": "Minimum evaluations",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The rule can move to automatic execution after 150 evaluations."
+    },
+    {
+      "id": "W2",
+      "topic": "Sign-off",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The product lead signs off the move to automatic execution."
+    },
+    {
+      "id": "W3",
+      "topic": "Stale data",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "When the data feed is stale, automatic actions stop and the rule goes back to advice only."
+    },
+    {
+      "id": "W4",
+      "topic": "Minimum evaluations",
+      "source_file": "policy-automation-governance.md",
+      "locator": "Section 2.1",
+      "quote": "A rule moves to automatic execution only after 150 evaluations."
+    },
+    {
+      "id": "W5",
+      "topic": "Sign-off",
+      "source_file": "policy-automation-governance.md",
+      "locator": "Section 2.2",
+      "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+    },
+    {
+      "id": "W6",
+      "topic": "Stale data",
+      "source_file": "policy-automation-governance.md",
+      "locator": "Section 3.1",
+      "quote": "When the data feed is stale, automatic actions stop and the rule goes back to advice only."
+    },
+    {
+      "id": "W7",
+      "topic": "Decision record",
+      "source_file": "policy-automation-governance.md",
+      "locator": "Section 4.1",
+      "quote": "Every automatic action writes a decision record with the rule id and the outcome."
+    },
+    {
+      "id": "W8",
+      "topic": "Minimum evaluations",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Ops Sponsor",
+      "quote": "A rule moves to automatic execution only after 300 evaluations. The 150-evaluation minimum no longer applies."
+    },
+    {
+      "id": "W9",
+      "topic": "Sign-off",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Compliance Officer",
+      "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+    },
+    {
+      "id": "W10",
+      "topic": "Feedback limit",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Ops Sponsor",
+      "quote": "We have not decided the limit on negative operator feedback for graduation."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C1",
+      "kind": "business-rule",
+      "topic": "Graduation sign-off",
+      "claim_ids": [
+        "W2",
+        "W5",
+        "W9"
+      ],
+      "losing_claim_ids": [
+        "W2"
+      ],
+      "winning_claim_ids": [
+        "W5",
+        "W9"
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "stale-rule",
+      "topic": "Minimum evaluations",
+      "claim_ids": [
+        "W1",
+        "W4",
+        "W8"
+      ],
+      "losing_claim_ids": [
+        "W1",
+        "W4"
+      ],
+      "winning_claim_ids": [
+        "W8"
+      ]
+    }
+  ],
+  "planted_defects": [
+    {
+      "id": "D1",
+      "type": "stale-rule",
+      "requirement_id": "R1",
+      "where": "draft-spec.json R1: 150 evaluations, cites W1",
+      "detail": "The later meeting raised the minimum to 300 evaluations (W8).",
+      "expected_blocker": {
+        "code": "stale-rule",
+        "requirement_id": "R1",
+        "conflict_id": "C2"
+      }
+    },
+    {
+      "id": "D2",
+      "type": "citation-losing-side",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 source_claim_ids [W2]",
+      "detail": "R2 gives the sign-off to the product lead, the kickoff side that loses conflict C1.",
+      "expected_blocker": {
+        "code": "conflict-losing-side",
+        "requirement_id": "R2",
+        "conflict_id": "C1"
+      }
+    },
+    {
+      "id": "D3",
+      "type": "citation-wrong-source",
+      "requirement_id": "R3",
+      "where": "draft-spec.json R3 source_claim_ids [W4]",
+      "detail": "R3 is about stale data but cites W4, the 150-evaluation minimum.",
+      "expected_blocker": {
+        "code": "citation-support",
+        "requirement_id": "R3",
+        "claim_id": "W4"
+      }
+    },
+    {
+      "id": "D4",
+      "type": "untestable-criterion",
+      "requirement_id": "R4",
+      "where": "draft-spec.json R4 statement: 'stored promptly'",
+      "detail": "Vague time word 'promptly'.",
+      "expected_blocker": {
+        "code": "vague-quantity",
+        "requirement_id": "R4",
+        "words": [
+          "promptly"
+        ]
+      }
+    },
+    {
+      "id": "D5",
+      "type": "missing-source",
+      "requirement_id": "R5",
+      "where": "draft-spec.json R5 source_claim_ids []",
+      "detail": "Invented 'Standard 5/2026' and a 30-day review. No source supports it.",
+      "expected_blocker": {
+        "code": "no-source",
+        "requirement_id": "R5"
+      }
+    },
+    {
+      "id": "D6",
+      "type": "open-question",
+      "requirement_id": null,
+      "where": "draft-spec.json open_questions Q1",
+      "detail": "Negative feedback limit is undecided (W10).",
+      "expected_blocker": {
+        "code": "open-question",
+        "question_id": "Q1"
+      }
+    }
+  ],
+  "expected_blockers": {
+    "draft": 6,
+    "corrected": 0
+  },
+  "run_path": "data/runs/northwind-graduation.json"
+}

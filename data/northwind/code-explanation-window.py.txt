@@ -1,0 +1,11 @@
+# services/enforcement/windows.py: current production code (excerpt)
+
+# Driver explanation window. The later rule change is not deployed yet.
+EXPLANATION_WINDOW_HOURS = 60
+
+# Suspension mode. True means the agent suspends high-risk drivers without a reviewer.
+AUTO_SUSPEND_ENABLED = True
+
+def explanation_deadline(detected_at):
+    """Deadline by which the driver must submit an explanation."""
+    return detected_at + timedelta(hours=EXPLANATION_WINDOW_HOURS)
