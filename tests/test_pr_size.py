@@ -39,7 +39,7 @@ def test_ci_checkout_fetches_history_so_base_sha_exists():
 
 def test_plan_does_not_cite_missing_spec_page():
     text = Path("PLAN.md").read_text(encoding="utf-8")
-    assert "uploads/spec-page-1141.tsx.txt" not in text and "c09eb78c" in text and "22e7cf4f" not in text
+    assert "uploads/spec-page-1141.tsx.txt" not in text and "563f7c35" in text and "c09eb78c" not in text
 
 
 def test_missing_base_sha_exits_instead_of_git_crash(monkeypatch):

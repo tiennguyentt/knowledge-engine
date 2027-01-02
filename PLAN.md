@@ -2,7 +2,7 @@
 
 Build the approved prototype into this Streamlit app. The reference is prototype build 3, sha256 `2ae4910b7ffe1b653cc27b523a7f40e48b74c799ccb9eda850ec66d46d3113d7`. Do not ship the React canvas. Keep the prototype screens, flows, copy, and theme.
 
-This stack bases on pull request 37 at `c09eb78c`. GitHub `main` is `3e60947`. Live model calls stay on the owner box. This VM uses mocked tests only.
+This stack bases on pull request 37 at `563f7c35`. GitHub `main` is `3e60947`. Live model calls stay on the owner box. This VM uses mocked tests only.
 
 UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screenshot is extra evidence, not the Done-when test.
 
