@@ -10,6 +10,7 @@ from pathlib import Path
 
 from engine.docs import sample_id_for, source_pack
 from engine.gates import run_gates
+from engine.pipeline import signoff_allowed
 from engine.slice1 import (
     apply_insurance_corrections,
     apply_recorded_answer,
@@ -20,6 +21,7 @@ from engine.slice1 import (
     content_hash,
     current_spec,
     load_bundled_run,
+    load_sources,
     open_questions,
     quote_in_source,
     resolve_assumption,
@@ -121,7 +123,7 @@ def apply_recorded_fix(state: dict, sample_id: str) -> dict:
     for req in assumption_requirements(current_spec(state)):
         resolve_assumption(state, req["id"], "confirm")
     report = gate_report(sample_id, state)
-    if report["passed"]:
+    if report["passed"] and signoff_allowed(run):
         state["spec_approval"] = {
             "reviewer": "Recorded sample",
             "version_id": "SPEC-RECORDED",
@@ -313,8 +315,16 @@ def render_stories(st_mod, run: dict) -> None:
             st_mod.markdown(story)
 
 
+def _chat_path(sample_id: str) -> Path:
+    base = CHAT_DIR.resolve()
+    path = (base / f"{Path(sample_id).name}.json").resolve()
+    if path.parent != base:
+        raise FileNotFoundError(f"missing chat sample: {sample_id}")
+    return path
+
+
 def recorded_turns(sample_id: str) -> list[dict]:
-    path = CHAT_DIR / f"{sample_id}.json"
+    path = _chat_path(sample_id)
     if not path.is_file():
         raise FileNotFoundError(f"missing chat sample: {sample_id}")
     raw = json.loads(path.read_text(encoding="utf-8"))
@@ -334,16 +344,20 @@ def other_case_blocked(run: dict, spec: dict) -> list[str]:
         return []
     hits = []
     for req in spec.get("requirements") or []:
-        text = (req.get("statement") or "").lower()
+        text = " ".join(
+            [req.get("title") or "", req.get("statement") or ""]
+            + list(req.get("acceptance_criteria") or [])
+        ).lower().replace("-", " ")
         for marker in NORTHWIND_MARKERS:
-            if marker in text:
+            if marker.replace("-", " ") in text:
                 hits.append(f"{req.get('id')} copies another case: {marker}")
     return hits
 
 
 def propose_improve(run: dict, spec: dict, requirement_id: str) -> dict:
     target = _requirement(spec, requirement_id)
-    path = CHAT_DIR / f"{((run.get('meta') or {}).get('sample_id') or 'insurance')}.json"
+    sample = (run.get("meta") or {}).get("sample_id") or sample_id_for(run)
+    path = _chat_path(sample)
     recorded = json.loads(path.read_text(encoding="utf-8")).get("improve") if path.is_file() else {}
     recorded = recorded or {}
     after = deepcopy(spec)
@@ -382,7 +396,45 @@ def accept_improve(run: dict, spec: dict, proposal: dict) -> dict:
             "reason": "A gate failed.",
             "gates": ["The spec changed after this proposal."],
         }
-    after = proposal.get("after") or spec
+    after = proposal.get("after")
+    if not isinstance(after, dict) or not (after.get("requirements") or []):
+        return {
+            "applied": False,
+            "approval": None,
+            "reason": "empty proposal",
+            "gates": ["empty proposal"],
+        }
+    copied = other_case_blocked(run, after)
+    if copied:
+        return {"applied": False, "approval": None, "reason": "A gate failed.", "gates": copied}
+    before_by = {item.get("id"): item for item in spec.get("requirements") or []}
+    after_by = {item.get("id"): item for item in after.get("requirements") or []}
+    sources = load_sources(run)
+    blob = " ".join(sources.values())
+    for rid, req in before_by.items():
+        if req.get("source_claim_ids") and rid not in after_by:
+            return {
+                "applied": False,
+                "approval": None,
+                "reason": "sourced requirement deleted",
+                "gates": [f"{rid} is sourced and cannot be deleted."],
+            }
+        new = after_by.get(rid) or {}
+        if req.get("source_claim_ids") and not new.get("source_claim_ids"):
+            return {
+                "applied": False,
+                "approval": None,
+                "reason": "source links cleared",
+                "gates": [f"{rid} cannot drop its source claim ids."],
+            }
+        extra = (new.get("statement") or "").replace(req.get("statement") or "", "", 1).strip()
+        if req.get("source_claim_ids") and extra and extra not in blob:
+            return {
+                "applied": False,
+                "approval": None,
+                "reason": "unsourced amendment",
+                "gates": [f"{rid} adds unsourced text."],
+            }
     hits = [hit.message for hit in run_gates(run, after)]
     hits.extend(other_case_blocked(run, after))
     if hits:

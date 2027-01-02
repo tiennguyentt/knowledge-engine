@@ -29,6 +29,29 @@ def test_accept_improve_rejects_northwind_sentence_in_insurance():
     assert kept == before
 
 
+def test_empty_proposal_does_not_erase_requirements():
+    run = load_bundled_run("insurance")
+    spec = deepcopy(run["stages"]["corrected_spec"])
+    count = len(spec["requirements"])
+    result = accept_improve(run, spec, {"spec_hash": content_hash(spec), "after": {"requirements": []}})
+    assert result["applied"] is False
+    assert len(spec["requirements"]) == count
+
+
+def test_unsourced_improve_keeps_sourced_text():
+    run = load_bundled_run("insurance")
+    spec = deepcopy(run["stages"]["corrected_spec"])
+    after = deepcopy(spec)
+    target = next(item for item in after["requirements"] if item["id"] == "R1")
+    before = target["statement"]
+    target["statement"] = before + " The claim id is stored with the notice."
+    result = accept_improve(run, spec, {"spec_hash": content_hash(spec), "after": after, "requirement_id": "R1"})
+    kept = next(item for item in spec["requirements"] if item["id"] == "R1")
+    assert result["applied"] is False
+    assert kept["statement"] == before
+    assert kept.get("source_claim_ids")
+
+
 def test_unknown_requirement_id_raises():
     run = load_bundled_run("insurance")
     spec = deepcopy(run["stages"]["corrected_spec"])
