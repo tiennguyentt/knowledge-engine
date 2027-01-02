@@ -5,6 +5,8 @@ from __future__ import annotations
 from copy import deepcopy
 
 from engine.chat import accept_improve, propose_improve
+from engine.debate import apply_amendments
+from engine.schemas import Amendment, AmendmentSet, DraftSpec, Requirement
 from engine.slice1 import content_hash, load_bundled_run
 
 
@@ -50,6 +52,25 @@ def test_unsourced_improve_keeps_sourced_text():
     assert result["applied"] is False
     assert kept["statement"] == before
     assert kept.get("source_claim_ids")
+
+
+def test_apply_amendments_rewrites_an_unsourced_requirement():
+    spec = DraftSpec(
+        feature_name="t",
+        summary="s",
+        out_of_scope=[],
+        requirements=[Requirement(id="R1", title="t", statement="Keep this.", acceptance_criteria=["ac"], source_claim_ids=[])],
+    )
+    out = apply_amendments(
+        spec,
+        AmendmentSet(
+            amendments=[Amendment(requirement_id="R1", finding_ids=["F1"], before="Keep this.", after="Keep this. New rule.", rationale="ok")],
+            new_requirements=[],
+            unresolved_human_decisions=[],
+            summary="apply",
+        ),
+    )
+    assert "New rule." in out.requirements[0].statement
 
 
 def test_unknown_requirement_id_raises():
