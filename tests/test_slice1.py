@@ -1,0 +1,101 @@
+"""Recorded samples load. Quotes and citations stay grounded."""
+
+from __future__ import annotations
+
+from engine.debate import apply_amendments
+from engine.schemas import Amendment, AmendmentSet, DraftSpec, Requirement
+from engine.slice1 import (
+    bundled_run_list,
+    check_citations,
+    load_bundled_run,
+    load_sources,
+    quote_cite_ok,
+    quote_in_source,
+    quote_line_span,
+)
+
+
+def test_bundled_run_list_has_six_existing_samples():
+    rows = bundled_run_list()
+    ids = {row["id"] for row in rows}
+    assert ids >= {"northwind", "rebalance", "graduation", "insurance", "insurance-scripted", "support"}
+    for row in rows:
+        assert row["path"].is_file()
+        run = load_bundled_run(row["id"])
+        assert run
+        assert load_sources(run) != {}
+
+
+def test_whitespace_normalized_quote_matches():
+    source = "Customers file the loss in the app.\nPhotos, a description, the incident date."
+    quote = "Customers file the loss in the app.  Photos, a description, the incident date."
+    assert quote_in_source(quote, source)
+
+
+def test_wrapped_quote_cites_line_16_not_line_1():
+    lines = [f"line {i}" for i in range(1, 16)]
+    lines.append("The payout window starts here")
+    lines.append("and finishes on the next line.")
+    source = "\n".join(lines)
+    quote = "The payout window starts here and finishes on the next line."
+    assert quote_line_span(quote, source)[0] == 16
+    assert quote_cite_ok(quote, source, "16")
+    assert not quote_cite_ok(quote, source, "1")
+
+
+def test_invented_secondary_citation_is_flagged():
+    run = load_bundled_run("insurance")
+    spec = {
+        "requirements": [
+            {
+                "id": "R1",
+                "title": "FNOL",
+                "statement": "Customers file the loss in the app.",
+                "acceptance_criteria": ["Given a loss, when filed, then stored."],
+                "source_claim_ids": [],
+                "citations": [
+                    {
+                        "claim_id": "W-FAKE",
+                        "source_file": "policy-claims-handling.md",
+                        "quote": "Invented secondary quote that is not in any source.",
+                    }
+                ],
+            }
+        ]
+    }
+    hits = check_citations(run, spec)
+    assert any("invented" in (hit.get("message") or "").lower() or hit.get("kind") == "citation-support" for hit in hits)
+
+
+def test_offline_amendment_keeps_a_sourced_requirement():
+    spec = DraftSpec(
+        feature_name="t",
+        summary="s",
+        out_of_scope=[],
+        requirements=[
+            Requirement(
+                id="R1",
+                title="FNOL",
+                statement="Customers file the loss in the app.",
+                acceptance_criteria=["ac"],
+                source_claim_ids=["W1"],
+            )
+        ],
+    )
+    amendments = AmendmentSet(
+        amendments=[
+            Amendment(
+                requirement_id="R1",
+                finding_ids=["F1"],
+                before="Customers file the loss in the app.",
+                after="The agent invented a 7-day hold.",
+                rationale="offline",
+            )
+        ],
+        new_requirements=[],
+        unresolved_human_decisions=[],
+        summary="unsourced swap",
+    )
+    out = apply_amendments(spec, amendments)
+    assert out.requirements[0].statement == "Customers file the loss in the app."
+    assert out.requirements[0].source_claim_ids == ["W1"]
