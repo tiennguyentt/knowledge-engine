@@ -4,8 +4,10 @@ Each stage is one structured call: prompt in, schema-validated object out.
 The truth hierarchy is injected wherever authority matters.
 """
 
+from engine.injection import guarded_corpus
 from engine.llm import LLM
 from engine.schemas import AdvisorReport, ConflictReport, DraftSpec, GradeReport, Wiki
+from engine.writer_schema import scored_writer_spec, validate_writer_output
 
 TRUTH_HIERARCHY = """\
 Truth hierarchy. Two categories of truth, never to be confused:
@@ -36,9 +38,8 @@ Every claim carries exactly one claim_class:
 
 
 def build_wiki(llm: LLM, sources: dict[str, dict]) -> Wiki:
-    corpus = "\n\n".join(
-        f"=== SOURCE: {name} (type: {meta['type']}) ===\n{meta['text']}"
-        for name, meta in sources.items()
+    corpus = guarded_corpus(
+        {name: f"(type: {meta['type']})\n{meta['text']}" for name, meta in sources.items()}
     )
     return llm.complete_json(
         system=(
@@ -54,6 +55,13 @@ def build_wiki(llm: LLM, sources: dict[str, dict]) -> Wiki:
         user=corpus,
         schema=Wiki,
     )
+
+
+def accept_writer_payload(payload: dict, required_ids: list[str] | None = None) -> dict:
+    errors = validate_writer_output(payload, required_ids)
+    if errors:
+        raise ValueError("; ".join(errors))
+    return scored_writer_spec(payload)
 
 
 def draft_from_wiki(llm: LLM, wiki: Wiki) -> DraftSpec:

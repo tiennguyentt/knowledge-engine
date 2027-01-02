@@ -1,17 +1,17 @@
 {
   "parts": {
-    "prompts": "2b981057b56b20596f7117b0653e2cfe6f86abd10bafe025bb7062908e94c551",
+    "prompts": "c1ab27be171d62a046319ba52f1b29a35a28b682fe536407cf180260f23f1f32",
     "schemas": "c216640f678bfebebdfb57034efb0f90dfd055c661a6b12ffca14d3417770ff5",
-    "model_settings": "292ac5b2bc60110d8df8d1d489b8a760df8b86137d7fa887ddc5dcb030f26674"
+    "model_settings": "14b189099919e063f5249f37b56f9f6a0ce7a6316c1d48af835f45e3c9f3660b"
   },
-  "combined": "f17fea06af12cdc89722f898525ced0bfc871773fb5697795371d7796fcace86",
+  "combined": "00fbff1f0f25332a274d0e5916528122e351a93bea3fa69ec9b9ff802855cd8d",
   "model_settings": {
     "writer_model": "gemini-3.1-flash-lite",
     "writer_family": "google",
     "judge_model": "meta/Llama-4-Scout-17B-16E-Instruct",
     "judge_family": "meta",
     "models_file": "7fcbe9d1fde8a40a052dd608967d9a983473bcbcd6c35cadecb95c2a0783acea",
-    "base_url": "https://openrouter.ai/api/v1"
+    "base_url": "https://generativelanguage.googleapis.com/v1beta"
   },
   "recorded_with": {
     "writer_model": "deepseek/deepseek-chat",

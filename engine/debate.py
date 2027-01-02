@@ -168,7 +168,10 @@ def apply_amendments(spec: DraftSpec, amendments: AmendmentSet) -> DraftSpec:
                         req["acceptance_criteria"][i] = ac.replace(am.before, am.after)
                         replaced = True
                 if not replaced and am.after:
-                    req["acceptance_criteria"].append(am.after)
+                    if not am.before:
+                        req["statement"] = (req["statement"] + " " + am.after).strip()
+                    else:
+                        req["acceptance_criteria"].append(am.after)
     for new_req in amendments.new_requirements:
         data["requirements"].append(new_req.model_dump())
     return DraftSpec.model_validate(data)

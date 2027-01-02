@@ -29,6 +29,20 @@ SOURCE_TYPES = {".md": "doc", ".txt": "code", ".sql": "db"}
 ProgressCb = Callable[[str, str], None]  # (stage, "start"|"done")
 
 
+def signoff_allowed(run: dict) -> bool:
+    stages = run.get("stages") or {}
+    for name in ("gate", "gate_round2"):
+        if (stages.get(name) or {}).get("errors"):
+            return False
+    verdict = (stages.get("grade_round2") or {}).get("verdict") or ""
+    if verdict.upper() in {
+        "", "NEEDS_REVISION", "SATISFIED_WITH_DEFERRED", "BLOCKED",
+        "UNAPPROVED", "UNKNOWN", "FAILED", "DEFERRED",
+    }:
+        return False
+    return True
+
+
 def load_evidence(evidence_dir: Path = EVIDENCE_DIR) -> tuple[dict, DraftSpec | None]:
     """Load typed evidence sources + the draft spec (the red-team target).
 

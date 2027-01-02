@@ -22,7 +22,7 @@ import intro
 import theme
 from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team, timemachine
 from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
-from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run
+from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
 from engine.schemas import DraftSpec
 
 st.set_page_config(page_title="Knowledge Engine", page_icon="assets/favicon.png", layout="wide")
@@ -1093,6 +1093,9 @@ def _decision_options(text: str) -> list[str]:
 
 
 def render_console(run: dict) -> None:
+    if not signoff_allowed(run):
+        st.error("Sign-off is blocked until gate errors and the grade verdict clear.")
+        return
     arbiter = run["stages"]["debate"]["arbiter"]
     decisions = arbiter["unresolved_human_decisions"]
     amendments = arbiter["amendments"]
