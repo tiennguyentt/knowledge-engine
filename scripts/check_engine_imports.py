@@ -13,9 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def module_names() -> list[str]:
     engine_dir = ROOT / "engine"
-    names = []
-    for item in pkgutil.iter_modules([str(engine_dir)]):
-        names.append(f"engine.{item.name}")
+    if not engine_dir.is_dir():
+        raise SystemExit("IMPORT_FAIL engine/ is missing")
+    names = [f"engine.{item.name}" for item in pkgutil.iter_modules([str(engine_dir)])]
+    if not names:
+        raise SystemExit("IMPORT_FAIL no engine modules")
     return sorted(names)
 
 

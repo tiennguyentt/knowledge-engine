@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+import scripts.check_engine_imports as engine_imports
 from scripts.check_pr_size import counted_changes, is_code, is_exempt_fixture, limited_total, main
 
 
@@ -22,6 +23,7 @@ def test_json_fixture_is_size_exempt():
 
 def test_oversized_file_counts_unless_legacy_listed():
     assert limited_total([(587, "scripts/check_docs.py"), (80, "tests/t.py")]) == 667
+    assert limited_total([(900, "engine/new_module.py")]) == 900
     assert counted_changes([(587, "scripts/check_docs.py"), (80, "tests/t.py")], {"scripts/check_docs.py"}) == [
         (80, "tests/t.py")
     ]
@@ -35,11 +37,18 @@ def test_oversized_file_counts_unless_legacy_listed():
 def test_ci_checkout_fetches_history_so_base_sha_exists():
     text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "fetch-depth: 0" in text
+    assert "scripts/check_mutants.py" in text
 
 
 def test_plan_does_not_cite_missing_spec_page():
     text = Path("PLAN.md").read_text(encoding="utf-8")
     assert "uploads/spec-page-1141.tsx.txt" not in text and "563f7c35" in text and "c09eb78c" not in text
+
+
+def test_import_check_fails_when_engine_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(engine_imports, "ROOT", tmp_path)
+    with pytest.raises(SystemExit, match="engine"):
+        engine_imports.main()
 
 
 def test_missing_base_sha_exits_instead_of_git_crash(monkeypatch):

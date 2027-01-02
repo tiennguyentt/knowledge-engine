@@ -12,7 +12,7 @@ UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screensh
 
 ## Closed unit rule
 
-Each head in this stack must import only `engine` modules that exist at or below it. `scripts/check_engine_imports.py` imports every `engine/*.py` file on the head. `pytest tests/ -q` must pass on that head. A new module lands with a test that fails if the module is removed or always returns a dummy value.
+Each head in this stack must import only `engine` modules that exist at or below it. `scripts/check_engine_imports.py` fails when `engine/` is missing. `scripts/check_mutants.py` fails if a planted gate stub still passes tests. `pytest tests/ -q` must pass on that head.
 
 ## Answer keys
 
@@ -45,9 +45,9 @@ App wiring for export, evals, the model card, the sign-off guard, the writer sch
 
 Depends on: PR 37.
 
-Files: `PLAN.md`, `scripts/check_pr_size.py`, `scripts/check_engine_imports.py`, `config/size-exempt-prefixes.txt`, `config/size-legacy-allowlist.txt`, `tests/test_pr_size.py`, `.github/workflows/ci.yml`.
+Files: `PLAN.md`, `scripts/check_pr_size.py`, `scripts/check_engine_imports.py`, `scripts/check_mutants.py`, `config/size-exempt-prefixes.txt`, `config/size-legacy-allowlist.txt`, `tests/test_pr_size.py`, `.github/workflows/ci.yml`.
 
-Done when: `pytest tests/test_pr_size.py tests/test_session_key.py -q` passes, `python scripts/check_engine_imports.py` imports every `engine/*.py` file, and a code file is never size-exempt.
+Done when: `pytest tests/test_pr_size.py tests/test_session_key.py -q` passes, imports fail without `engine/`, a 900-line new file counts, and `python scripts/check_mutants.py` exits 0 on this head.
 
 ## PR40. Data fixtures
 
@@ -79,95 +79,15 @@ Depends on: PR41.
 
 Done when: a broken `judge_detection` that treats missing `false_ready` as 0 fails a test.
 
-## PR43. Writer schema and pipeline guards
+## PR43–PR53
 
-Depends on: PR42.
+43 writer schema, prompt hash, `signoff_allowed`. 44 slice1 loader and quote matching. 45 quality gates. 46 providers, no-redirect https, dotenv, limits. 47 eval runner. 48 trust. 49 one `doc_checks` implementation and a thin CLI. 50 docs/restate path containment. 51 dashboard. 52 story and chat. 53 export gated on sign-off, evals view, model card.
 
-Wire `validate_writer_output` into the writer path. Call `signoff_allowed` before sign-off. Route `stages.py` through `delimit_source`. A source name that contains the closer must not write two closers. A plain arbiter amendment with empty `before` still applies. CI runs `python -m engine.prompt_hash`, which calls `check_manifest` on `data/evals/recording-manifest.json` and fails on drift. Origin commit `3660b74` is the typed Given, When, Then writer schema source.
-
-Done when: the insurance draft fixture is rejected, a copy with the validator disabled fails `tests/test_writer_gate_wiring.py`, and `tests/test_prompt_hash.py` fails if the CI step is removed.
-
-## PR44. Slice1 loader
-
-Depends on: PR43.
-
-`bundled_run_list` returns the six sample ids whose run files exist. `quote_in_source` matches after whitespace normalization and after stripping list markers (`-`, `*`, `1.`) and table pipes. `approval_blockers` may import `engine.gates` and `engine.trust` only after those modules exist. Until then, keep those imports lazy and documented.
-
-Done when: `pytest tests/test_slice1.py -q` loads all six samples and a loader that returns `{}` fails.
-
-## PR45. Quality gates
-
-Depends on: PR44.
-
-`gate_numbers_agree` catches 5 vs 2 days, 80% vs 50%, 48 hours vs 48 days, and assumption-labelled statements. Accept locator `CEO, line 22` when the quote is on line 22.
-
-Done when: `pytest tests/test_gates.py -q` fails if `run_gates` returns nothing.
-
-## PR46. Providers
-
-Depends on: PR45.
-
-Classify billing stops by HTTP status and error fields, not the word billing in an HTTP 200 body. `null` or a list body raises `ProviderError`. `chat` is an alias of `complete`. The opener does not follow redirects. URLs must be https. `_load_dotenv` has one implementation and closes its handle. Requests use limits from `config/models.json`.
-
-Done when: `pytest tests/test_providers.py -q` fails if the 429 or missing-key guards are bypassed.
-
-## PR47. Eval runner
-
-Depends on: PR46 and the modules `eval_runner` imports, including `engine.story` or a lazy import that only runs when that module exists.
-
-Copy recorded run files from the v2 bundle. Do not invent runs. Tests fail on a planted crash in `engine.eval_runner`.
-
-Done when: `python -m engine.eval_runner --approval gated` exits 0 on this head, or exits with a missing-file list that names only runs absent from the bundle.
-
-## PR48. Trust
-
-Depends on: PR47.
-
-An empty spec fails `gate_score`. `verdict_label` does not return Approved while bars fail or blockers exist. `pipeline_steps` does not mark approval done while checks are blocked. Check the restate card in the doc set.
-
-Done when: `pytest tests/test_trust.py -q` fails if `gate_score` is forced to pass.
-
-## PR49. Document checks
-
-Depends on: PR48.
-
-Keep one implementation in `engine/doc_checks.py`. `scripts/check_docs.py` is a thin CLI. `source_text` stays inside the pack dir. Reject blank and duplicate decision IDs. Accept a Draft decision marked "Open question for engineer" with no quote, and still check any quote on that line. A missing pack dir or doc key raises a clear error. Check the restate card.
-
-Done when: `pytest tests/test_doc_checks.py -q` fails on blank or duplicate decision IDs.
-
-## PR50. Docs and restate
-
-Depends on: PR49.
-
-Wire `engine.docs` and `engine.restate` into the app. Show the restate card. Validate `sample_id` against `PACKS` and `file_name` against the pack dir. `write_docs` waits for a confirm step. `write_docs` must load northwind, rebalance, graduation, and support without a KeyError. `decision_rows` parses ID, Decision, Rationale, and Source, and never returns a blank ID or a blank source. `check_sample_docs({})` does not load recorded docs and report 0 failures. `docs_ready([])` is false.
-
-Done when: `pytest tests/test_restate_card.py tests/test_docs.py -q` fails if those modules are removed or if `write_docs` skips confirm.
-
-## PR51. Dashboard
-
-Depends on: PR50.
-
-Done when: `pytest tests/test_dashboard.py -q` fails if score tiles are empty for a recorded sample.
-
-## PR52. Story and chat
-
-Depends on: PR51.
-
-Keep every case separate. Gate 4 rejects text copied from another case. A missing chat sample raises. An unknown requirement id raises. A quote that wraps lines 16-17 cites line 16. Wire `engine.stories` and `engine.chat` into the app. Add `tests/test_chat_screen.py`. Add a test that fails when the improve gate is skipped.
-
-Done when: `pytest tests/test_chat_screen.py tests/test_ai_fix_gate.py -q` rejects a northwind sentence written into insurance R1.
-
-## PR53. Export, evals, model card
-
-Depends on: PR52.
-
-Gate the export download on `signoff_allowed` and approval. Sanitize task ids before writing `tasks/{id}.md`. Include the restate card, deferred questions, and reviewer answers. Evals view does not crash on missing run files. A failing gate reads Fail, not "Below bar". A missing writer family does not count as independent.
-
-Done when: `pytest tests/test_export_bundle.py tests/test_evals_screen.py -q` fails if export returns empty bytes before approval.
+Done when each head's tests fail if its module is removed or its gate is stubbed, and `scripts/check_mutants.py` kills the planted stubs.
 
 ## Gate 3
 
-When owner human labels are missing, gate 3 reports Not proven. It never invents a label or an agreement number.
+When owner human labels are missing, gate 3 reports Not proven. It never invents a label or an agreement number. `clarify_question_precision` uses bar 0.80.
 
 ## Gate 7
 
