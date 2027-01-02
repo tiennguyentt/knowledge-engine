@@ -15,6 +15,22 @@ def test_run_gates_returns_hits_on_the_insurance_draft():
     assert hits, "run_gates returned nothing"
 
 
+def test_numbers_agree_checks_assumption_labelled_statements():
+    spec = {
+        "requirements": [
+            {
+                "id": "R-A",
+                "statement": "Keep records for 5 days. [needs-compliance-input]",
+                "acceptance_criteria": ["Given a record, when it ages, then it is deleted after 2 days."],
+                "source_claim_ids": [],
+            }
+        ]
+    }
+    hits = gate_numbers_agree(spec)
+    blob = " ".join(h.message for h in hits)
+    assert "R-A" in blob
+
+
 def test_numbers_agree_catches_unit_and_count_mismatches():
     spec = {
         "requirements": [

@@ -160,7 +160,7 @@ def gate_numbers_agree(spec: dict) -> list[GateHit]:
             ac_nums = {n.split()[0] for n in ac_vals}
             extra = {n for n in ac_nums if n not in stmt_nums}
             extra = {n for n in extra if n not in {"1"}}
-            if extra and any(tok in ac.lower() for tok in ("day", "hour", "minute", "vnd", "%")) and "needs-" not in stmt:
+            if extra and any(tok in ac.lower() for tok in ("day", "hour", "minute", "vnd", "%")):
                 hits.append(GateHit(
                     "numbers-agree",
                     req["id"],
