@@ -35,7 +35,10 @@ def signoff_allowed(run: dict) -> bool:
         if (stages.get(name) or {}).get("errors"):
             return False
     verdict = (stages.get("grade_round2") or {}).get("verdict") or ""
-    if verdict in {"NEEDS_REVISION", "SATISFIED_WITH_DEFERRED", "BLOCKED"}:
+    if verdict.upper() in {
+        "", "NEEDS_REVISION", "SATISFIED_WITH_DEFERRED", "BLOCKED",
+        "UNAPPROVED", "UNKNOWN", "FAILED", "DEFERRED",
+    }:
         return False
     return True
 

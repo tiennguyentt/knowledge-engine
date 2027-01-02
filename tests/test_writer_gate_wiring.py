@@ -31,6 +31,8 @@ def test_build_wiki_routes_sources_through_delimit():
 def test_signoff_blocked_on_gate_errors():
     run = {"stages": {"gate": {"errors": ["x"]}, "grade_round2": {"verdict": "SATISFIED"}}}
     assert signoff_allowed(run) is False
+    for verdict in ("", "UNAPPROVED", "UNKNOWN", "FAILED", "DEFERRED"):
+        assert signoff_allowed({"stages": {"grade_round2": {"verdict": verdict}}}) is False
 
 
 def test_plain_amendment_with_empty_before_still_applies():
