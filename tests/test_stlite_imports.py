@@ -28,4 +28,5 @@ def test_app_defers_llm_evals_and_export():
     assert "from engine.evals_view import" not in head
     assert "from engine.export_github import" not in head
     assert "from engine.chat import" not in head
+    assert "timemachine" not in head
     assert "from engine.settings import" in head

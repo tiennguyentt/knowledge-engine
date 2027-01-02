@@ -23,7 +23,7 @@ import streamlit.components.v1 as components
 
 import intro
 import theme
-from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team, timemachine
+from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team
 from engine.dashboard import render_dashboard
 from engine.model_card import render_model_card
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
@@ -1123,14 +1123,8 @@ def render_run_bar(run: dict) -> str:
              "count and timestamp. Don't trust the label; inspect the data (or run your own live).",
     )
     apply_query_workspace()
-    ws = st.radio(
-        "workspace",
-        WORKSPACES,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="workspace",
-        on_change=on_workspace_change,
-    )
+    ws = st.radio("workspace", WORKSPACES, horizontal=True, label_visibility="collapsed",
+                  key="workspace", on_change=on_workspace_change)
     return ws
 
 
@@ -1299,6 +1293,7 @@ def render_baseline(run: dict, signoff: dict) -> None:
             )
 
     with st.expander("Decision Time Machine, what if you ruled differently on C1?", icon=":material/history:"):
+        from engine import timemachine
         branch = timemachine.alternative_branch(run, "C1")
         if branch:
             st.markdown(f'<p class="se-body"><b>What if:</b> {esc(branch["what_if"])}</p>', unsafe_allow_html=True)

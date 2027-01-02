@@ -22,41 +22,40 @@ def _up(url: str) -> bool:
         return False
 
 
-def _journey(page, url: str, origin: str) -> None:
+def _journey(page, url: str) -> None:
     page.goto(url, wait_until="domcontentloaded", timeout=180000)
-    page.get_by_role("radio", name="Overview").wait_for(timeout=180000)
-    page.get_by_role("radio", name="Debate").click()
-    page.wait_for_timeout(800)
-    assert "view=Debate" in page.url
-    page.get_by_role("radio", name="Verify").click()
-    page.wait_for_timeout(800)
-    assert "view=Verify" in page.url
+    page.get_by_role("radiogroup", name="workspace").wait_for(timeout=180000)
+    host = page.url.split("?")[0]
+    page.get_by_role("radio", name="Debate").click(force=True)
+    page.wait_for_url("**/*view=Debate*", timeout=30000)
+    page.get_by_role("radio", name="Verify").click(force=True)
+    page.wait_for_url("**/*view=Verify*", timeout=30000)
     page.go_back()
-    page.wait_for_timeout(800)
-    assert page.url.startswith(origin) and "view=Debate" in page.url
+    page.wait_for_url("**/*view=Debate*", timeout=30000)
+    assert page.url.startswith(host)
     page.go_forward()
-    page.wait_for_timeout(800)
-    assert page.url.startswith(origin) and "view=Verify" in page.url
+    page.wait_for_url("**/*view=Verify*", timeout=30000)
+    assert page.url.startswith(host)
 
 
-def _run(url: str, origin: str, width: int, height: int) -> None:
+def _run(url: str, width: int, height: int) -> None:
     with playwright.sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": width, "height": height})
-        _journey(page, url, origin)
+        _journey(page, url)
         browser.close()
 
 
 @pytest.mark.skipif(not _up(STREAMLIT), reason="Streamlit is not running at KE_BASE_URL")
 @pytest.mark.parametrize("width,height", ((1440, 900), (390, 844)))
 def test_streamlit_back_forward_stay_in_the_app(width, height):
-    _run(STREAMLIT, STREAMLIT, width, height)
+    _run(STREAMLIT, width, height)
 
 
 @pytest.mark.skipif(not _up(STLITE), reason="stlite Worker is not running at KE_STLITE_URL")
 @pytest.mark.parametrize("width,height", ((1440, 900), (390, 844)))
 def test_stlite_back_forward_stay_on_the_worker_page(width, height):
-    _run(STLITE + "/", STLITE, width, height)
+    _run(STLITE + "/", width, height)
 
 
 @pytest.mark.skipif(not _up(STLITE), reason="stlite Worker is not running at KE_STLITE_URL")

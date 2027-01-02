@@ -107,7 +107,6 @@ def run_pipeline(
     on_text: Callable[[str], None] | None = None,
     evidence_dir: Path = EVIDENCE_DIR,
 ) -> dict:
-    # Live runs only. First load of list_runs/load_run must not import openai.
     from engine.debate import apply_amendments, run_debate
     from engine.llm import BudgetExhausted
     from engine.stages import TRUTH_HIERARCHY, advise, build_wiki, check_conflicts, draft_from_wiki, grade_spec

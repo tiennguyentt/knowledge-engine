@@ -23,14 +23,14 @@ INCLUDE = (
     ".streamlit/config.toml",
 )
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".venv", "node_modules", ".pytest_cache"}
-SECRET_NAMES = {".sesskey", "secrets.toml"}
+SECRET_NAMES = {"secrets.toml"}
 SECRET_SUFFIXES = {".key", ".pem", ".pyc"}
 SECRET_PATTERNS = (".env*",)
 
 
 def is_secret(path: Path) -> bool:
     name = path.name
-    if name in SECRET_NAMES or path.suffix in SECRET_SUFFIXES:
+    if name in SECRET_NAMES or path.suffix in SECRET_SUFFIXES or name[1:] == "sesskey":
         return True
     return any(fnmatch.fnmatch(name, pattern) for pattern in SECRET_PATTERNS)
 
