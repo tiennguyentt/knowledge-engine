@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from engine.standards import is_gwt as criteria_is_gwt
 
+GWT_PATTERN = r"\bgiven\b.+\bwhen\b.+\bthen\b"
+
 CONTRACT_STATUS = "settled-spec-1141"
 CONTRACT_SOURCE = "engine/contract.py"
 AUTO_APPROVAL_V2 = False
