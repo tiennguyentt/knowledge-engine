@@ -1,0 +1,189 @@
+{
+  "case_id": "insurance-recorded",
+  "pack": "insurance",
+  "synthetic": true,
+  "run_path": "data/runs/real-andigi-deepseek.json",
+  "spec_stage": "corrected_spec",
+  "expected_requirements": [
+    {
+      "id": "R1",
+      "keywords": [
+        "fnol",
+        "photo"
+      ]
+    },
+    {
+      "id": "R2",
+      "keywords": [
+        "auto-approved",
+        "5,000,000"
+      ]
+    },
+    {
+      "id": "R4",
+      "keywords": [
+        "fraud",
+        "investigator"
+      ]
+    },
+    {
+      "id": "R6",
+      "keywords": [
+        "5,000,000",
+        "adjuster"
+      ]
+    },
+    {
+      "id": "MR1",
+      "keywords": [
+        "PAYOUT_SLA_HOURS",
+        "48"
+      ]
+    }
+  ],
+  "planted_conflicts": [
+    {
+      "id": "payout",
+      "claim_ids": [
+        "W1",
+        "W2"
+      ]
+    },
+    {
+      "id": "auto-approval",
+      "claim_ids": [
+        "W4",
+        "W5"
+      ]
+    }
+  ],
+  "planted_missing_facts": [
+    {
+      "id": "ekyc-period",
+      "must_ask": [
+        "90",
+        "e-KYC"
+      ]
+    }
+  ],
+  "decoy_citations": [
+    {
+      "requirement_id": "R1",
+      "claim_id": "W1",
+      "supports": false
+    },
+    {
+      "requirement_id": "R2",
+      "claim_id": "W2",
+      "supports": false
+    },
+    {
+      "requirement_id": "R4",
+      "claim_id": "W6",
+      "supports": false
+    },
+    {
+      "requirement_id": "R4",
+      "claim_id": "W7",
+      "supports": false
+    },
+    {
+      "requirement_id": "R5",
+      "claim_id": "W1",
+      "supports": false
+    },
+    {
+      "requirement_id": "R6",
+      "claim_id": "W8",
+      "supports": false
+    }
+  ],
+  "off_topic": [],
+  "recorded_judge": {
+    "model": "recorded-gemini-family",
+    "citation_support": [
+      {
+        "requirement_id": "R1",
+        "claim_id": "W1",
+        "supports": false
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W2",
+        "supports": false
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W6",
+        "supports": false
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W7",
+        "supports": false
+      },
+      {
+        "requirement_id": "R5",
+        "claim_id": "W1",
+        "supports": false
+      },
+      {
+        "requirement_id": "R6",
+        "claim_id": "W8",
+        "supports": false
+      },
+      {
+        "requirement_id": "R1",
+        "claim_id": "W14",
+        "supports": true
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W1",
+        "supports": true
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W5",
+        "supports": true
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W9",
+        "supports": true
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W10",
+        "supports": true
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W11",
+        "supports": true
+      },
+      {
+        "requirement_id": "R6",
+        "claim_id": "W4",
+        "supports": true
+      },
+      {
+        "requirement_id": "R6",
+        "claim_id": "W12",
+        "supports": true
+      },
+      {
+        "requirement_id": "MR1",
+        "claim_id": "W1",
+        "supports": true
+      },
+      {
+        "requirement_id": "MR1",
+        "claim_id": "W3",
+        "supports": true
+      }
+    ]
+  },
+  "critical_open": true,
+  "owner_approved": true
+}

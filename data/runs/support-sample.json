@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "kind": "recorded",
+    "evidence_pack": "support",
+    "model": "recorded",
+    "label": "Help centre tickets"
+  },
+  "stages": {
+    "wiki": {
+      "project_summary": "Help centre tickets",
+      "claims": [
+        {
+          "id": "W1",
+          "topic": "Ticket intake",
+          "claim": "Customers open a ticket in the help centre with a subject and a description.",
+          "authority": "Support lead",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-support.md",
+              "source_type": "transcript",
+              "locator": "",
+              "speaker": "Lead",
+              "quote": "Customers open a ticket in the help centre with a subject and a description."
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "topic": "Urgent routing",
+          "claim": "A ticket with the word urgent goes to a human agent within 15 minutes.",
+          "authority": "Support lead",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-support.md",
+              "source_type": "transcript",
+              "locator": "",
+              "speaker": "Lead",
+              "quote": "A ticket with the word urgent goes to a human agent within 15 minutes."
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "topic": "Reply time",
+          "claim": "Every new ticket receives a first reply within 4 hours.",
+          "authority": "Written policy",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-support.md",
+              "source_type": "doc",
+              "locator": "Section 2.1",
+              "speaker": "",
+              "quote": "Every new ticket receives a first reply within 4 hours."
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "topic": "Reply time",
+          "claim": "We currently reply to every ticket within one business day.",
+          "authority": "Ops statement",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-support.md",
+              "source_type": "transcript",
+              "locator": "",
+              "speaker": "Agent",
+              "quote": "We currently reply to every ticket within one business day."
+            }
+          ]
+        }
+      ]
+    },
+    "conflicts": {
+      "conflicts": [
+        {
+          "id": "C1",
+          "kind": "business-rule",
+          "claim_ids": [
+            "W3",
+            "W4"
+          ],
+          "winning_claim_id": "W3",
+          "summary": "Policy says 4 hours. Ops says one business day."
+        }
+      ],
+      "notes": ""
+    },
+    "gate_round2": {
+      "gate_version": "v1.0",
+      "hits": [],
+      "errors": 0,
+      "warnings": 0,
+      "verdict": "pass"
+    },
+    "grade_round2": {
+      "overall_score": 70,
+      "verdict": "NEEDS_REVISION",
+      "findings": []
+    },
+    "debate": {
+      "arbiter": {
+        "unresolved_human_decisions": [
+          "Confirm whether the first reply target is 4 hours or one business day"
+        ],
+        "amendments": [],
+        "summary": ""
+      }
+    },
+    "corrected_spec": {
+      "feature_name": "Help centre tickets",
+      "summary": "Customers open tickets. Urgent tickets go to a human. First reply follows the support policy.",
+      "out_of_scope": [
+        "Phone support"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Ticket intake",
+          "statement": "The help centre lets a customer open a ticket with a subject and a description.",
+          "acceptance_criteria": [
+            "Given a signed-in customer, when they submit a subject and a description, then a ticket id is shown."
+          ],
+          "source_claim_ids": [
+            "W1"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Urgent ticket routing",
+          "statement": "A ticket with the word urgent goes to a human agent within 15 minutes.",
+          "acceptance_criteria": [
+            "Given a ticket whose subject or description contains urgent, when it is created, then a human agent is assigned within 15 minutes."
+          ],
+          "source_claim_ids": [
+            "W2"
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "First reply time",
+          "statement": "Every new ticket receives a first reply within 4 hours.",
+          "acceptance_criteria": [
+            "Given a new ticket, when 4 hours pass, then a first reply has been sent."
+          ],
+          "source_claim_ids": [
+            "W3"
+          ]
+        }
+      ]
+    },
+    "draft_spec": {
+      "feature_name": "Help centre tickets",
+      "summary": "Customers open tickets. Urgent tickets go to a human. First reply follows the support policy.",
+      "out_of_scope": [
+        "Phone support"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Ticket intake",
+          "statement": "The help centre lets a customer open a ticket with a subject and a description.",
+          "acceptance_criteria": [
+            "Given a signed-in customer, when they submit a subject and a description, then a ticket id is shown."
+          ],
+          "source_claim_ids": [
+            "W1"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Urgent ticket routing",
+          "statement": "A ticket with the word urgent goes to a human agent within 15 minutes.",
+          "acceptance_criteria": [
+            "Given a ticket whose subject or description contains urgent, when it is created, then a human agent is assigned within 15 minutes."
+          ],
+          "source_claim_ids": [
+            "W2"
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "First reply time",
+          "statement": "Every new ticket receives a first reply within 4 hours.",
+          "acceptance_criteria": [
+            "Given a new ticket, when 4 hours pass, then a first reply has been sent."
+          ],
+          "source_claim_ids": [
+            "W3"
+          ]
+        }
+      ]
+    }
+  },
+  "events": [],
+  "lifecycle": [],
+  "signoff": {
+    "status": "pending",
+    "by": null
+  }
+}

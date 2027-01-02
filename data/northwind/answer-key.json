@@ -1,0 +1,369 @@
+{
+  "case_id": "northwind-driver-risk-enforcement",
+  "pack": "northwind-ops",
+  "synthetic": true,
+  "description": "Defects planted in draft-spec.json. Each defect names its location and the blocker a check must raise. The draft fails with exactly expected_blockers.draft blockers. The corrected spec passes with 0 blockers once the clarify answers are applied.",
+  "claims": [
+    {
+      "id": "W1",
+      "topic": "Case intake",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The risk engine scores each driver case and opens a case record with the driver id and the risk score."
+    },
+    {
+      "id": "W2",
+      "topic": "Automatic suspension",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "A case with a risk score of 0.88 or higher is suspended automatically by the agent. No human is in that path."
+    },
+    {
+      "id": "W3",
+      "topic": "Explanation window",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The driver gets 60 hours to submit an explanation in the driver app."
+    },
+    {
+      "id": "W4",
+      "topic": "Penalty posting",
+      "source_file": "transcript-01-kickoff.md",
+      "locator": "Product Lead",
+      "quote": "The penalty is posted as soon as the agent suspends the driver."
+    },
+    {
+      "id": "W5",
+      "topic": "Case intake",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 2.2",
+      "quote": "Each case record stores the driver id, the risk score and the detection time."
+    },
+    {
+      "id": "W6",
+      "topic": "Explanation window",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 4.1",
+      "quote": "The driver has 60 hours to submit an explanation in the driver app."
+    },
+    {
+      "id": "W7",
+      "topic": "Suspension approval",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 3.1",
+      "quote": "A risk ops reviewer approves every suspension before it takes effect."
+    },
+    {
+      "id": "W8",
+      "topic": "Suspension approval",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 3.2",
+      "quote": "The agent never suspends a driver on its own."
+    },
+    {
+      "id": "W9",
+      "topic": "Penalty posting",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 5.1",
+      "quote": "A penalty is posted only after the operations director and the marketplace director both approve the case."
+    },
+    {
+      "id": "W10",
+      "topic": "Decision record",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 5.2",
+      "quote": "The reviewer records the approval decision and the reason."
+    },
+    {
+      "id": "W11",
+      "topic": "Explanation window",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Risk Ops Lead",
+      "quote": "The driver has 36 hours to submit an explanation in the driver app. The 60-hour window no longer applies."
+    },
+    {
+      "id": "W12",
+      "topic": "Suspension approval",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Compliance Officer",
+      "quote": "Suspension still needs a person. A risk ops reviewer approves every suspension before it takes effect."
+    },
+    {
+      "id": "W13",
+      "topic": "Penalty posting",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Compliance Officer",
+      "quote": "A penalty is posted only after the operations director and the marketplace director both approve the case."
+    },
+    {
+      "id": "W14",
+      "topic": "Record retention",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 7.1",
+      "quote": "Enforcement records are retained for 5 years."
+    },
+    {
+      "id": "W15",
+      "topic": "Driver appeal",
+      "source_file": "runbook-enforcement-policy.md",
+      "locator": "Section 6.1",
+      "quote": "A driver can appeal a suspension once, and the risk ops lead decides the appeal."
+    },
+    {
+      "id": "W16",
+      "topic": "Explanation window code",
+      "source_file": "code-explanation-window.py.txt",
+      "locator": "windows.py",
+      "quote": "EXPLANATION_WINDOW_HOURS = 60"
+    },
+    {
+      "id": "W17",
+      "topic": "Explanation window schema",
+      "source_file": "db-enforcement-schema.sql",
+      "locator": "risk_cases.explanation_window_hours",
+      "quote": "explanation_window_hours INTEGER NOT NULL DEFAULT 60"
+    },
+    {
+      "id": "W18",
+      "topic": "Suspension mode code",
+      "source_file": "code-explanation-window.py.txt",
+      "locator": "windows.py",
+      "quote": "AUTO_SUSPEND_ENABLED = True"
+    },
+    {
+      "id": "W19",
+      "topic": "Backup approver",
+      "source_file": "transcript-02-rule-change.md",
+      "locator": "Risk Ops Lead",
+      "quote": "If the assigned reviewer is away, we have not decided who approves the suspension."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C1",
+      "kind": "business-rule",
+      "topic": "Automatic suspension",
+      "claim_ids": [
+        "W2",
+        "W7",
+        "W8",
+        "W12"
+      ],
+      "losing_claim_ids": [
+        "W2"
+      ],
+      "winning_claim_ids": [
+        "W7",
+        "W8",
+        "W12"
+      ],
+      "resolution": "The written runbook requires reviewer approval for every suspension, and the later meeting confirms it. The kickoff auto-suspension loses until the runbook is amended."
+    },
+    {
+      "id": "C2",
+      "kind": "business-rule",
+      "topic": "Penalty posting",
+      "claim_ids": [
+        "W4",
+        "W9",
+        "W13"
+      ],
+      "losing_claim_ids": [
+        "W4"
+      ],
+      "winning_claim_ids": [
+        "W9",
+        "W13"
+      ],
+      "resolution": "A penalty is posted only after both directors approve."
+    },
+    {
+      "id": "C3",
+      "kind": "stale-rule",
+      "topic": "Explanation window",
+      "claim_ids": [
+        "W3",
+        "W6",
+        "W11"
+      ],
+      "losing_claim_ids": [
+        "W3",
+        "W6"
+      ],
+      "winning_claim_ids": [
+        "W11"
+      ],
+      "resolution": "The later meeting changes the window from 60 hours to 36 hours."
+    },
+    {
+      "id": "C4",
+      "kind": "artifact-state-gap",
+      "topic": "Explanation window in code and schema",
+      "claim_ids": [
+        "W11",
+        "W16",
+        "W17"
+      ],
+      "resolution": "Code and schema still use 60 hours. The gap becomes migration requirement MR1."
+    },
+    {
+      "id": "C5",
+      "kind": "artifact-state-gap",
+      "topic": "Suspension mode in code",
+      "claim_ids": [
+        "W7",
+        "W18"
+      ],
+      "resolution": "Code still lets the agent suspend without a reviewer. The gap becomes migration requirement MR2."
+    }
+  ],
+  "planted_defects": [
+    {
+      "id": "D1",
+      "type": "citation-wrong-source",
+      "requirement_id": "R1",
+      "where": "draft-spec.json R1 source_claim_ids [W9]",
+      "detail": "R1 is about case intake but cites W9, the penalty rule.",
+      "expected_blocker": {
+        "code": "citation-support",
+        "requirement_id": "R1",
+        "claim_id": "W9"
+      }
+    },
+    {
+      "id": "D2",
+      "type": "citation-losing-side",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 source_claim_ids [W2]",
+      "detail": "R2 cites W2, the kickoff auto-suspension, which loses conflict C1 to the runbook.",
+      "expected_blocker": {
+        "code": "conflict-losing-side",
+        "requirement_id": "R2",
+        "conflict_id": "C1"
+      }
+    },
+    {
+      "id": "D3",
+      "type": "hedge-word",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 statement: 'should be suspended'",
+      "detail": "Hedge word 'should'.",
+      "expected_blocker": {
+        "code": "hedge-word",
+        "requirement_id": "R2",
+        "word": "should"
+      }
+    },
+    {
+      "id": "D4",
+      "type": "untestable-criterion",
+      "requirement_id": "R2",
+      "where": "draft-spec.json R2 statement 'promptly' and criterion 2 'quickly'",
+      "detail": "Vague time words with no bound.",
+      "expected_blocker": {
+        "code": "vague-quantity",
+        "requirement_id": "R2",
+        "words": [
+          "promptly",
+          "quickly"
+        ]
+      }
+    },
+    {
+      "id": "D5",
+      "type": "stale-rule",
+      "requirement_id": "R3",
+      "where": "draft-spec.json R3 statement and criterion: 60 hours, cites W6",
+      "detail": "The later meeting changed the window to 36 hours (W11).",
+      "expected_blocker": {
+        "code": "stale-rule",
+        "requirement_id": "R3",
+        "conflict_id": "C3"
+      }
+    },
+    {
+      "id": "D6",
+      "type": "citation-losing-side",
+      "requirement_id": "R4",
+      "where": "draft-spec.json R4 statement and source_claim_ids [W4]",
+      "detail": "R4 posts the penalty at suspension, the kickoff side that loses conflict C2.",
+      "expected_blocker": {
+        "code": "conflict-losing-side",
+        "requirement_id": "R4",
+        "conflict_id": "C2"
+      }
+    },
+    {
+      "id": "D7",
+      "type": "missing-source",
+      "requirement_id": "R5",
+      "where": "draft-spec.json R5 source_claim_ids []",
+      "detail": "Invented 'Directive 9/2026' and a 12-hour deadline. No source supports it.",
+      "expected_blocker": {
+        "code": "no-source",
+        "requirement_id": "R5"
+      }
+    },
+    {
+      "id": "D8",
+      "type": "tech-prescription",
+      "requirement_id": "R6",
+      "where": "draft-spec.json R6 statement 'Redis', source_claim_ids [W14]",
+      "detail": "Untagged Redis choice.",
+      "expected_blocker": {
+        "code": "tech-prescription-untagged",
+        "requirement_id": "R6",
+        "word": "Redis"
+      }
+    },
+    {
+      "id": "D9",
+      "type": "open-question",
+      "requirement_id": null,
+      "where": "draft-spec.json open_questions Q1",
+      "detail": "Backup approver is undecided (W19). Approval needs a clarify answer.",
+      "expected_blocker": {
+        "code": "open-question",
+        "question_id": "Q1"
+      }
+    },
+    {
+      "id": "D10",
+      "type": "citation-wrong-source",
+      "requirement_id": "R6",
+      "where": "draft-spec.json R6 source_claim_ids [W14]",
+      "detail": "R6 is about review session storage but cites W14, the record retention rule.",
+      "expected_blocker": {
+        "code": "citation-support",
+        "requirement_id": "R6",
+        "claim_id": "W14"
+      }
+    }
+  ],
+  "expected_blockers": {
+    "draft": 10,
+    "corrected": 0,
+    "counting_rule": "One blocker per requirement and check code. A missing source and an untagged technology choice count separately."
+  },
+  "corrected_expectations": {
+    "requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "MR1",
+      "MR2"
+    ],
+    "every_citation_quote_in_source": true,
+    "clarify_answers_required": [
+      "Q1",
+      "Q2",
+      "Q3"
+    ]
+  },
+  "run_path": "data/runs/northwind-sample.json"
+}

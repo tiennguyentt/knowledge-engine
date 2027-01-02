@@ -1,0 +1,459 @@
+{
+  "meta": {
+    "kind": "recorded",
+    "evidence_pack": "northwind-graduation",
+    "model": "recorded",
+    "label": "Automation graduation",
+    "sample_id": "graduation",
+    "answer_key_case": "northwind-automation-graduation",
+    "author_expected_blockers": {
+      "draft": 6,
+      "corrected": 0
+    }
+  },
+  "stages": {
+    "wiki": {
+      "project_summary": "Automation graduation",
+      "claims": [
+        {
+          "id": "W1",
+          "topic": "Minimum evaluations",
+          "claim": "The rule can move to automatic execution after 150 evaluations.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-01-kickoff.md",
+              "source_type": "transcript",
+              "locator": "Product Lead",
+              "speaker": "Product Lead",
+              "quote": "The rule can move to automatic execution after 150 evaluations."
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "topic": "Sign-off",
+          "claim": "The product lead signs off the move to automatic execution.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-01-kickoff.md",
+              "source_type": "transcript",
+              "locator": "Product Lead",
+              "speaker": "Product Lead",
+              "quote": "The product lead signs off the move to automatic execution."
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "topic": "Stale data",
+          "claim": "When the data feed is stale, automatic actions stop and the rule goes back to advice only.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-01-kickoff.md",
+              "source_type": "transcript",
+              "locator": "Product Lead",
+              "speaker": "Product Lead",
+              "quote": "When the data feed is stale, automatic actions stop and the rule goes back to advice only."
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "topic": "Minimum evaluations",
+          "claim": "A rule moves to automatic execution only after 150 evaluations.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "source_type": "doc",
+              "locator": "Section 2.1",
+              "speaker": "",
+              "quote": "A rule moves to automatic execution only after 150 evaluations."
+            }
+          ]
+        },
+        {
+          "id": "W5",
+          "topic": "Sign-off",
+          "claim": "The ops sponsor approves every move to automatic execution, and the approval is recorded.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "source_type": "doc",
+              "locator": "Section 2.2",
+              "speaker": "",
+              "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+            }
+          ]
+        },
+        {
+          "id": "W6",
+          "topic": "Stale data",
+          "claim": "When the data feed is stale, automatic actions stop and the rule goes back to advice only.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "source_type": "doc",
+              "locator": "Section 3.1",
+              "speaker": "",
+              "quote": "When the data feed is stale, automatic actions stop and the rule goes back to advice only."
+            }
+          ]
+        },
+        {
+          "id": "W7",
+          "topic": "Decision record",
+          "claim": "Every automatic action writes a decision record with the rule id and the outcome.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "source_type": "doc",
+              "locator": "Section 4.1",
+              "speaker": "",
+              "quote": "Every automatic action writes a decision record with the rule id and the outcome."
+            }
+          ]
+        },
+        {
+          "id": "W8",
+          "topic": "Minimum evaluations",
+          "claim": "A rule moves to automatic execution only after 300 evaluations. The 150-evaluation minimum no longer applies.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-02-rule-change.md",
+              "source_type": "transcript",
+              "locator": "Ops Sponsor",
+              "speaker": "Ops Sponsor",
+              "quote": "A rule moves to automatic execution only after 300 evaluations. The 150-evaluation minimum no longer applies."
+            }
+          ]
+        },
+        {
+          "id": "W9",
+          "topic": "Sign-off",
+          "claim": "The ops sponsor approves every move to automatic execution, and the approval is recorded.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-02-rule-change.md",
+              "source_type": "transcript",
+              "locator": "Compliance Officer",
+              "speaker": "Compliance Officer",
+              "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+            }
+          ]
+        },
+        {
+          "id": "W10",
+          "topic": "Feedback limit",
+          "claim": "We have not decided the limit on negative operator feedback for graduation.",
+          "authority": "Recorded source",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-02-rule-change.md",
+              "source_type": "transcript",
+              "locator": "Ops Sponsor",
+              "speaker": "Ops Sponsor",
+              "quote": "We have not decided the limit on negative operator feedback for graduation."
+            }
+          ]
+        }
+      ]
+    },
+    "conflicts": {
+      "conflicts": [
+        {
+          "id": "C1",
+          "kind": "business-rule",
+          "topic": "Graduation sign-off",
+          "claim_ids": [
+            "W2",
+            "W5",
+            "W9"
+          ],
+          "losing_claim_ids": [
+            "W2"
+          ],
+          "winning_claim_ids": [
+            "W5",
+            "W9"
+          ],
+          "winning_claim_id": "W5",
+          "summary": "Graduation sign-off"
+        },
+        {
+          "id": "C2",
+          "kind": "stale-rule",
+          "topic": "Minimum evaluations",
+          "claim_ids": [
+            "W1",
+            "W4",
+            "W8"
+          ],
+          "losing_claim_ids": [
+            "W1",
+            "W4"
+          ],
+          "winning_claim_ids": [
+            "W8"
+          ],
+          "winning_claim_id": "W8",
+          "summary": "Minimum evaluations"
+        }
+      ],
+      "notes": ""
+    },
+    "draft_spec": {
+      "feature_name": "Northwind Ops: Automation graduation",
+      "summary": "An advisory rule moves to automatic execution after enough evaluations and a sign-off.",
+      "out_of_scope": [
+        "Rule authoring",
+        "Model selection"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Minimum evaluations",
+          "statement": "A rule moves to automatic execution only after 150 evaluations.",
+          "acceptance_criteria": [
+            "Given a rule with 150 evaluations, when graduation is requested, then the rule is eligible for automatic execution."
+          ],
+          "source_claim_ids": [
+            "W1"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Graduation sign-off",
+          "statement": "The product lead signs off the move to automatic execution.",
+          "acceptance_criteria": [
+            "Given an eligible rule, when the product lead signs off, then the rule moves to automatic execution."
+          ],
+          "source_claim_ids": [
+            "W2"
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "Stale data fallback",
+          "statement": "When the data feed is stale, automatic actions stop and the rule goes back to advice only.",
+          "acceptance_criteria": [
+            "Given a rule in automatic execution, when the data feed is stale, then automatic actions stop and the rule goes back to advice only."
+          ],
+          "source_claim_ids": [
+            "W4"
+          ]
+        },
+        {
+          "id": "R4",
+          "title": "Decision record",
+          "statement": "Every automatic action writes a decision record with the rule id and the outcome, and the record is stored promptly.",
+          "acceptance_criteria": [
+            "Given an automatic action, when it finishes, then a decision record with the rule id and the outcome is stored."
+          ],
+          "source_claim_ids": [
+            "W7"
+          ]
+        },
+        {
+          "id": "R5",
+          "title": "Graduation review period",
+          "statement": "Per Standard 5/2026 on automated decisions, each graduated rule is reviewed again every 30 days.",
+          "acceptance_criteria": [
+            "Given a graduated rule, when 30 days pass after graduation, then a review task is created."
+          ],
+          "source_claim_ids": []
+        }
+      ],
+      "open_questions": [
+        {
+          "id": "Q1",
+          "text": "What is the limit on negative operator feedback for graduation?"
+        }
+      ]
+    },
+    "corrected_spec": {
+      "feature_name": "Northwind Ops: Automation graduation",
+      "summary": "An advisory rule moves to automatic execution only after 300 evaluations and a recorded approval by the ops sponsor.",
+      "out_of_scope": [
+        "Rule authoring",
+        "Model selection",
+        "Limit on negative operator feedback, until the owner decides"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Minimum evaluations",
+          "statement": "A rule moves to automatic execution only after 300 evaluations.",
+          "acceptance_criteria": [
+            "Given a rule with 299 evaluations, when graduation is requested, then the rule is not eligible for automatic execution.",
+            "Given a rule with 300 evaluations, when graduation is requested, then the rule is eligible for automatic execution."
+          ],
+          "source_claim_ids": [
+            "W8"
+          ],
+          "citations": [
+            {
+              "source_file": "transcript-02-rule-change.md",
+              "locator": "Ops Sponsor",
+              "quote": "A rule moves to automatic execution only after 300 evaluations. The 150-evaluation minimum no longer applies."
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Graduation sign-off",
+          "statement": "The ops sponsor approves every move to automatic execution, and the approval is recorded.",
+          "acceptance_criteria": [
+            "Given an eligible rule, when the ops sponsor approves the move, then the rule moves to automatic execution and the approval is recorded.",
+            "Given an eligible rule, when the ops sponsor has not approved the move, then the rule stays advisory."
+          ],
+          "source_claim_ids": [
+            "W5",
+            "W9"
+          ],
+          "citations": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "locator": "Section 2.2",
+              "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+            },
+            {
+              "source_file": "transcript-02-rule-change.md",
+              "locator": "Compliance Officer",
+              "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "title": "Stale data fallback",
+          "statement": "When the data feed is stale, automatic actions stop and the rule goes back to advice only.",
+          "acceptance_criteria": [
+            "Given a rule in automatic execution, when the data feed is stale, then automatic actions stop and the rule goes back to advice only."
+          ],
+          "source_claim_ids": [
+            "W3",
+            "W6"
+          ],
+          "citations": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "locator": "Section 3.1",
+              "quote": "When the data feed is stale, automatic actions stop and the rule goes back to advice only."
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "title": "Decision record",
+          "statement": "Every automatic action writes a decision record with the rule id and the outcome before the next action starts.",
+          "acceptance_criteria": [
+            "Given an automatic action, when it finishes, then a decision record with the rule id and the outcome is stored."
+          ],
+          "source_claim_ids": [
+            "W7"
+          ],
+          "citations": [
+            {
+              "source_file": "policy-automation-governance.md",
+              "locator": "Section 4.1",
+              "quote": "Every automatic action writes a decision record with the rule id and the outcome."
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "title": "Graduation review period",
+          "statement": "[needs-owner-input] No source sets a review period for graduated rules.",
+          "acceptance_criteria": [
+            "Given a graduated rule, when the owner sets a review period, then a review task is created after that period."
+          ],
+          "source_claim_ids": [],
+          "citations": []
+        }
+      ],
+      "clarify_answers": [
+        {
+          "id": "Q1",
+          "question": "What is the limit on negative operator feedback for graduation?",
+          "options": [
+            "Leave the limit as an open owner decision",
+            "Set a limit now",
+            "Defer. This blocks approval until the question is answered."
+          ],
+          "answer": "Leave the limit as an open owner decision",
+          "recorded_result": "The limit stays an open owner decision in out_of_scope.",
+          "source_file": "transcript-02-rule-change.md",
+          "quote": "We have not decided the limit on negative operator feedback for graduation."
+        },
+        {
+          "id": "Q2",
+          "question": "The kickoff gives the sign-off to the product lead, but the policy gives it to the ops sponsor. Who approves graduation?",
+          "options": [
+            "Keep the written policy",
+            "Change the policy to match the kickoff decision",
+            "Defer. This blocks approval until the question is answered."
+          ],
+          "answer": "Keep the written policy",
+          "recorded_result": "The ops sponsor approves every move to automatic execution.",
+          "source_file": "policy-automation-governance.md",
+          "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+        }
+      ]
+    },
+    "debate": {
+      "arbiter": {
+        "unresolved_human_decisions": [
+          "What is the limit on negative operator feedback for graduation?",
+          "The kickoff gives the sign-off to the product lead, but the policy gives it to the ops sponsor. Who approves graduation?"
+        ]
+      }
+    },
+    "clarify": [
+      {
+        "id": "Q1",
+        "question": "What is the limit on negative operator feedback for graduation?",
+        "options": [
+          "Leave the limit as an open owner decision",
+          "Set a limit now",
+          "Defer. This blocks approval until the question is answered."
+        ],
+        "answer": "Leave the limit as an open owner decision",
+        "recorded_result": "The limit stays an open owner decision in out_of_scope.",
+        "source_file": "transcript-02-rule-change.md",
+        "quote": "We have not decided the limit on negative operator feedback for graduation."
+      },
+      {
+        "id": "Q2",
+        "question": "The kickoff gives the sign-off to the product lead, but the policy gives it to the ops sponsor. Who approves graduation?",
+        "options": [
+          "Keep the written policy",
+          "Change the policy to match the kickoff decision",
+          "Defer. This blocks approval until the question is answered."
+        ],
+        "answer": "Keep the written policy",
+        "recorded_result": "The ops sponsor approves every move to automatic execution.",
+        "source_file": "policy-automation-governance.md",
+        "quote": "The ops sponsor approves every move to automatic execution, and the approval is recorded."
+      }
+    ]
+  }
+}

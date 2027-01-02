@@ -1,0 +1,138 @@
+{
+  "feature_name": "Northwind Ops: Zone rebalance actions",
+  "summary": "The agent proposes a rebalance plan for a zone that is short of drivers. A marketplace operator approves every plan before execution, and an approval stays valid for 20 minutes.",
+  "out_of_scope": [
+    "Driver incentive amounts",
+    "Surge pricing rules"
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "Rebalance plan proposal",
+      "statement": "The agent proposes a rebalance plan for a zone that is short of drivers, with a driver incentive and a surge pricing adjustment.",
+      "acceptance_criteria": [
+        "Given a zone that is short of drivers, when the agent evaluates the zone, then a rebalance plan is created in status proposed."
+      ],
+      "source_claim_ids": [
+        "W1"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-01-kickoff.md",
+          "locator": "Product Lead",
+          "quote": "When a zone stays short of drivers, the agent proposes a rebalance plan."
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Operator approval before execution",
+      "statement": "A marketplace operator approves every rebalance plan before the workflow executes it. The agent does not execute a plan on its own.",
+      "acceptance_criteria": [
+        "Given a proposed rebalance plan, when no operator has approved it, then the workflow does not execute the plan.",
+        "Given a proposed rebalance plan, when a marketplace operator approves it, then the workflow executes the plan."
+      ],
+      "source_claim_ids": [
+        "W4",
+        "W7"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-action-approval.md",
+          "locator": "Section 2.2",
+          "quote": "A marketplace operator approves every rebalance plan before the workflow executes it."
+        },
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Compliance Officer",
+          "quote": "Approval stays mandatory. A marketplace operator approves every rebalance plan before the workflow executes it."
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Approval validity",
+      "statement": "An approval stays valid for 20 minutes.",
+      "acceptance_criteria": [
+        "Given an approved plan, when 20 minutes pass without execution, then the plan needs a new approval."
+      ],
+      "source_claim_ids": [
+        "W6"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Marketplace Ops Lead",
+          "quote": "An approval stays valid for 20 minutes. The 45-minute limit no longer applies."
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Rollback on failure",
+      "statement": "If the zone has not recovered, the workflow revokes the incentive and reverts surge pricing.",
+      "acceptance_criteria": [
+        "Given an executed plan, when the zone has not recovered after the outcome check, then the workflow revokes the incentive and reverts surge pricing."
+      ],
+      "source_claim_ids": [
+        "W8"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-action-approval.md",
+          "locator": "Section 4.2",
+          "quote": "If the zone has not recovered, the workflow revokes the incentive and reverts surge pricing."
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Plan queue",
+      "statement": "[needs-dev-input] Approved rebalance plans wait in a queue before execution.",
+      "acceptance_criteria": [
+        "Given a proposed plan, when it is approved, then the plan is queued before execution."
+      ],
+      "source_claim_ids": [],
+      "citations": []
+    },
+    {
+      "id": "MR1",
+      "title": "Approval validity migration (artifact-state gap)",
+      "statement": "Engineering changes rebalance_plans.approval_valid_minutes default from 45 to 20. Plans approved before the change keep the 45-minute validity.",
+      "acceptance_criteria": [
+        "Given the migration is deployed, when a plan is approved, then approval_valid_minutes is 20."
+      ],
+      "source_claim_ids": [
+        "W6",
+        "W9"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Marketplace Ops Lead",
+          "quote": "An approval stays valid for 20 minutes. The 45-minute limit no longer applies."
+        },
+        {
+          "source_file": "db-action-schema.sql",
+          "locator": "rebalance_plans.approval_valid_minutes",
+          "quote": "approval_valid_minutes    INTEGER NOT NULL DEFAULT 45"
+        }
+      ]
+    }
+  ],
+  "clarify_answers": [
+    {
+      "id": "Q1",
+      "question": "The kickoff lets the agent execute rebalance plans automatically, but the runbook requires operator approval. Which rule does the spec follow?",
+      "options": [
+        "Keep the written runbook",
+        "Change the runbook to match the kickoff decision",
+        "Defer. This blocks approval until the question is answered."
+      ],
+      "answer": "Keep the written runbook",
+      "recorded_result": "The spec keeps operator approval before execution.",
+      "source_file": "runbook-action-approval.md",
+      "quote": "A marketplace operator approves every rebalance plan before the workflow executes it."
+    }
+  ]
+}

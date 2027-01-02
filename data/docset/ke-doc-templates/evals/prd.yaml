@@ -1,0 +1,84 @@
+doc: prd
+parent: none
+status_values:
+  - Draft
+  - Ready for review
+  - Approved
+  - Rejected
+header_fields:
+  - Document status
+  - Version
+  - Parent document
+change_history_columns:
+  - Date
+  - Version
+  - Change
+  - Author
+decision_columns:
+  - ID
+  - Decision
+  - Options considered
+  - Chosen option
+  - Why
+  - Who decides
+  - Source quote
+  - Status
+decision_status_values:
+  - proposed
+  - approved
+citation_rule: Every statement is quoted from a source file, or marked Open question for engineer.
+ready_for_review_rule: A doc cannot reach Ready for review until its checks pass.
+approval_rule: An unresolved decision blocks approval of that doc and of its child docs.
+required_sections:
+  - "## Document header"
+  - "## Change history"
+  - "## Decisions"
+  - "## 1. Overview"
+  - "### 1.1 Summary"
+  - "### 1.2 Objective"
+  - "### 1.3 Personas"
+  - "### 1.4 Customer journey"
+  - "### 1.5 Landscape and researches"
+  - "## 2. Success metrics"
+  - "## 3. Assumptions and risks"
+  - "## 4. Milestone"
+  - "## 5. Requirements"
+  - "### 5.1 Non-functional requirements"
+  - "### 5.2 Edge case master list"
+  - "## 6. Out of scope"
+  - "## 7. Design"
+  - "## 8. Open questions and To-Do"
+  - "## 9. References"
+specific_checks:
+  - each_requirement_has_testable_acceptance_criteria
+  - each_functional_requirement_has_edge_case_or_reason
+  - each_nfr_has_numeric_target
+  - each_nfr_has_test_method
+  - each_nfr_has_downstream_row
+  - each_nfr_and_edge_case_number_has_source_or_open_question
+requirement_id_columns:
+  - ID
+nfr_columns:
+  - ID
+  - Category
+  - Requirement
+  - Target
+  - Test method
+  - Source
+  - Goes to
+nfr_categories:
+  - performance
+  - availability
+  - security
+  - privacy
+  - audit
+  - recovery
+edge_case_columns:
+  - ID
+  - Requirement ID
+  - Group
+  - Case
+  - Expected behavior
+  - Difficulty
+  - Source
+nfr_gap_rule: If a target is not in the sources, mark it Open question for engineer. The missing numeric target blocks approval.
