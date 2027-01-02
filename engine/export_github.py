@@ -12,6 +12,7 @@ from engine.eval_runner import score_set
 from engine.eval_split import INFORMATION_LABEL
 from engine.models import CONFIG_PATH, load_models
 from engine.slice1 import claims_by_id, load_sources, plan_markdown, quote_in_source, spec_markdown, tasks_markdown
+from engine.trust import judge_calibration
 
 
 def _sha256(text: str) -> str:
@@ -199,6 +200,18 @@ def _status(value: float | None, bar: float, kind: str) -> str:
     return "Meets bar" if value >= bar else "Fail"
 
 
+def _gate3_row() -> dict:
+    calibration = judge_calibration()
+    return {
+        "id": "judge_calibration",
+        "label": "Judge calibration",
+        "value": None,
+        "bar": None,
+        "status": "Not proven",
+        "reason": calibration["label"],
+    }
+
+
 def evals_view(report: dict | None = None) -> dict:
     if report is None:
         try:
@@ -219,6 +232,7 @@ def evals_view(report: dict | None = None) -> dict:
             }
             for key, label, bar, _kind in GATES
         ]
+        rows.append(_gate3_row())
         return {
             "decision": "Not run",
             "rows": rows,
@@ -258,6 +272,7 @@ def evals_view(report: dict | None = None) -> dict:
             "status": "Meets bar" if detection.get("passed") else "Fail",
             "reason": reason,
         })
+    rows.append(_gate3_row())
     below = [row for row in rows if row["status"] == "Fail"]
     missing = [row for row in rows if row["status"] == "Not measured"]
     decision = "Revise" if below or missing else "Approve"
@@ -294,7 +309,11 @@ def evals_view(report: dict | None = None) -> dict:
         "unapproved_keys": unapproved,
         "failing": failing,
         "scored_count": len(scored),
-        "gate_values": {row["id"]: row["value"] for row in rows if row["id"] != "planted_defect_detection"},
+        "gate_values": {
+            row["id"]: row["value"]
+            for row in rows
+            if row["id"] not in {"planted_defect_detection", "judge_calibration"}
+        },
         "information_only": info,
     }
 

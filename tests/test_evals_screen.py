@@ -11,6 +11,16 @@ def test_failing_gate_reads_fail_not_below_bar():
     assert "Below bar" not in evals_view({"cases": [{"case_id": "x", "dimensions": {"citation_support_precision": 0.1}}], "development_set_average": {"citation_support_precision": 0.1, "source_claim_coverage": 1, "planted_conflict_recall": 1, "missing_fact_handling": 1, "acceptance_criteria_testability": 1, "false_ready_rate": 0, "requirement_criteria_consistency": 1, "unconfirmed_assumption_rate": 0}})["rows"][0]["status"]
 
 
+def test_gate3_is_not_proven_without_human_labels():
+    view = evals_view()
+    row = next(item for item in view["rows"] if item["id"] == "judge_calibration")
+    assert row["status"] == "Not proven"
+    assert row["value"] is None
+    blob = " ".join([row.get("label") or "", row.get("reason") or "", str(row.get("value"))])
+    assert "20 of 20" not in blob
+    assert "Judge tested" not in blob
+
+
 def test_evals_view_missing_run_does_not_crash():
     view = evals_view({"cases": [], "missing_runs": ["no-such-run.json"]})
     assert view["decision"] in {"Not run", "Revise", "Approve"}
