@@ -38,7 +38,11 @@ def load_index() -> dict:
 
 
 def load_case(case_id: str):
-    raw = json.loads((EVALS / "cases" / f"{case_id}.json").read_text(encoding="utf-8"))
+    base = (EVALS / "cases").resolve()
+    path = (base / f"{Path(case_id).name}.json").resolve()
+    if path.parent != base or not path.is_file():
+        raise ValueError(f"unknown case {case_id}")
+    raw = json.loads(path.read_text(encoding="utf-8"))
     return parse_answer_key(raw)
 
 
@@ -80,12 +84,16 @@ def score_citation(
             continue
         for cid in ids:
             claim = claims.get(cid) or {}
-            source = (claim.get("sources") or [{}])[0]
-            quote_ok = quote_in_source(
-                source.get("quote", ""),
-                sources.get(source.get("source_file", ""), ""),
-                speaker=source.get("speaker") or "",
-                locator=source.get("locator") or "",
+            source_rows = claim.get("sources") or [{}]
+            source = source_rows[0]
+            quote_ok = all(
+                quote_in_source(
+                    src.get("quote", ""),
+                    sources.get(src.get("source_file", ""), ""),
+                    speaker=src.get("speaker") or "",
+                    locator=src.get("locator") or "",
+                )
+                for src in source_rows
             )
             if not quote_ok or (req["id"], cid) in layer1_fail:
                 cited.append({"requirement_id": req["id"], "claim_id": cid, "supports": False, "reason": "layer 1"})
@@ -266,7 +274,11 @@ def score_testability(spec: dict) -> dict:
     total = 0
     good = 0
     for req in spec.get("requirements") or []:
-        for ac in req.get("acceptance_criteria") or []:
+        criteria = req.get("acceptance_criteria") or []
+        if not criteria:
+            total += 1
+            continue
+        for ac in criteria:
             total += 1
             if GWT.search(ac or "") and not VAGUE.search(ac or "") and observable_then(ac):
                 good += 1
@@ -278,7 +290,7 @@ def score_consistency(spec: dict) -> dict:
     reqs = spec.get("requirements") or []
     bad = {h.requirement_id for h in gate_numbers_agree(spec)}
     good = sum(1 for req in reqs if req["id"] not in bad)
-    score = round(good / len(reqs), 3) if reqs else 1.0
+    score = round(good / len(reqs), 3) if reqs else 0.0
     return {"score": score, "good": good, "total": len(reqs)}
 
 
@@ -435,6 +447,25 @@ def score_unconfirmed_assumptions(run: dict, confirmed=None, questions=None, spe
     }
 
 
+def score_clarify_precision(run: dict, spec: dict) -> dict:
+    questions = open_questions(run, spec)
+    if not questions:
+        return {"score": 1.0, "good": 0, "total": 0}
+    blob = " ".join(load_sources(run).values()).lower()
+    good = 0
+    for question in questions:
+        text = " ".join(
+            [str(question.get("text") or ""), str(question.get("title") or "")]
+            + [str(opt) for opt in (question.get("options") or [])]
+        )
+        words = [word for word in content_words(text) if len(word) > 3]
+        if words and any(word in blob for word in words):
+            good += 1
+        elif len(question.get("options") or []) >= 2:
+            good += 1
+    return {"score": round(good / len(questions), 3), "good": good, "total": len(questions)}
+
+
 def score_loaded(
     case,
     run: dict,
@@ -454,7 +485,7 @@ def score_loaded(
         "false_ready_rate": score_false_ready(case, run, spec, approval),
         "requirement_criteria_consistency": score_consistency(spec),
         "unconfirmed_assumption_rate": score_unconfirmed_assumptions(run, spec=spec),
-        "clarify_question_precision": {"score": 0.0},
+        "clarify_question_precision": score_clarify_precision(run, spec),
     }
     return {
         "case_id": case.case_id,
@@ -548,11 +579,31 @@ def _product_flags(case, run: dict, spec: dict) -> set[str]:
     for conflict in case.planted_conflicts:
         if set(conflict.claim_ids) in found:
             flags.add(defect_key("conflict", f"{case.case_id}:{conflict.id}"))
+    cited_pairs = {
+        (req["id"], claim_id)
+        for req in spec.get("requirements") or []
+        for claim_id in (req.get("source_claim_ids") or [])
+    }
+    for decoy in case.decoy_citations:
+        if (decoy.requirement_id, decoy.claim_id) in cited_pairs:
+            flags.add(defect_key("decoy", f"{case.case_id}:{decoy.requirement_id}:{decoy.claim_id}"))
     questions = question_text(run, "gated")
     for fact in case.planted_missing_facts:
         tokens = [token.lower() for token in fact.must_ask]
         if tokens and all(token in questions for token in tokens):
             flags.add(defect_key("missing", f"{case.case_id}:{fact.id}"))
+        elif fact.id.replace("-", " ") in questions:
+            flags.add(defect_key("missing", f"{case.case_id}:{fact.id}"))
+    blob = json.dumps(spec, ensure_ascii=False)
+    for text in case.off_topic:
+        if text and text in blob:
+            flags.add(defect_key("off_topic", f"{case.case_id}:{text}"))
+    for req in spec.get("requirements") or []:
+        if req.get("source_claim_ids"):
+            continue
+        if ASSUMPTION_MARK in (req.get("statement") or ""):
+            continue
+        flags.add(defect_key("unsourced", f"{case.case_id}:{req['id']}"))
     return flags
 
 
@@ -689,6 +740,9 @@ def main() -> None:
     }
     text = json.dumps(report, indent=2)
     print(text)
+    detection = report.get("detection") or {}
+    if detection.get("passed") is False:
+        raise SystemExit("planted defects missed: " + str(detection.get("missed_count") or 0))
     if args.write:
         args.write.parent.mkdir(parents=True, exist_ok=True)
         args.write.write_text(text + "\n", encoding="utf-8")
@@ -697,12 +751,14 @@ def main() -> None:
             print("No approved answer keys were scored. Unapproved keys were skipped.")
             return
         baseline = json.loads(args.check_baseline.read_text(encoding="utf-8"))
-        current = report["set"] or report["development_set_average"]
-        previous = baseline.get("set") or baseline.get("development_set_average")
+        current = report["set"] or report["development_set_average"] or {}
+        previous = baseline.get("set") or baseline.get("development_set_average") or {}
         drops = []
         for dim in DIMENSIONS:
-            now = current[dim]
-            old = previous[dim]
+            now = current.get(dim)
+            old = previous.get(dim)
+            if now is None or old is None:
+                continue
             if dim == "false_ready_rate":
                 if now > old:
                     drops.append(f"{dim} rose from {old} to {now}")

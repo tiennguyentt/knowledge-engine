@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from engine.eval_runner import load_case, score_case, score_citation, score_testability
+from engine.eval_runner import load_case, score_case, score_citation, score_clarify_precision, score_consistency, score_testability
 from engine.slice1 import load_bundled_run
 
 
@@ -85,6 +85,46 @@ def test_vague_or_unformatted_criteria_still_fail_testability():
     result = score_testability(spec)
     assert result["total"] == 3
     assert result["good"] == 1
+
+
+def test_empty_spec_consistency_is_zero():
+    assert score_consistency({})["score"] == 0.0
+    assert score_testability({"requirements": [{"id": "R1", "statement": "File the loss.", "acceptance_criteria": []}]})["good"] == 0
+
+
+def test_second_source_citation_scores_zero():
+    case = load_case("insurance-recorded")
+    run = load_bundled_run("insurance")
+    wiki = ((run.get("stages") or {}).get("wiki") or {})
+    claim = (wiki.get("claims") or [{}])[0]
+    claim.setdefault("sources", [{}])
+    claim["sources"].append({"source_file": "policy-claims-handling.md", "quote": "Invented second-source quote."})
+    spec = {
+        "requirements": [{
+            "id": "R1",
+            "title": "FNOL",
+            "statement": "Customers file the loss in the app.",
+            "acceptance_criteria": ["Given a loss, when filed, then stored."],
+            "source_claim_ids": [claim["id"]],
+        }]
+    }
+    assert score_citation(case, run, spec)["score"] == 0.0
+
+
+def test_clarify_precision_is_computed():
+    run = load_bundled_run("insurance")
+    spec = (run.get("stages") or {}).get("corrected_spec") or {}
+    result = score_clarify_precision(run, spec)
+    assert "score" in result
+    assert result["score"] != 0.0 or result["total"] == 0
+
+
+def test_unknown_case_id_stays_in_cases_dir():
+    try:
+        load_case("../secret")
+    except ValueError:
+        return
+    raise AssertionError("path escape must fail")
 
 
 def test_cli_gated_exits_clean():
