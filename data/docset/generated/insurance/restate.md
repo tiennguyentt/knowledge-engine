@@ -18,3 +18,9 @@ The card stays Draft until Finalize.
 
 Open question for engineer
 
+## Decisions
+
+| ID | Decision | Rationale | Source |
+| --- | --- | --- | --- |
+| D1 | Keep auto-approve under 5 million VND | Founder direction | transcript-01-founder-direction.md |
+

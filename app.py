@@ -23,6 +23,7 @@ import theme
 from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team, timemachine
 from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
+from engine.restate import render_restate_card
 from engine.schemas import DraftSpec
 
 st.set_page_config(page_title="Knowledge Engine", page_icon="assets/favicon.png", layout="wide")
@@ -1612,6 +1613,7 @@ else:
             ws = render_run_bar(_run)
             if ws == "Overview":
                 render_hero(_run)
+                render_restate_card(st, _run)
             elif ws == "Debate":
                 render_chat(_run)
             elif ws == "Verify":

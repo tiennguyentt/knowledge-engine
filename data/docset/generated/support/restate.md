@@ -18,3 +18,9 @@ The card stays Draft until Finalize.
 
 Open question for engineer
 
+## Decisions
+
+| ID | Decision | Rationale | Source |
+| --- | --- | --- | --- |
+| D1 | Urgent tickets go to a human | Recorded policy | policy-support.md |
+
