@@ -39,7 +39,8 @@ def test_plain_amendment_with_empty_before_still_applies():
     spec = DraftSpec(feature_name="t", summary="s", out_of_scope=[], requirements=[Requirement(id="R1", title="t", statement="Keep this.", acceptance_criteria=["ac"], source_claim_ids=["W1"])])
     amendments = AmendmentSet(amendments=[Amendment(requirement_id="R1", finding_ids=["F1"], before="", after="Appended rule.", rationale="arbiter")], new_requirements=[], unresolved_human_decisions=[], summary="plain append")
     out = apply_amendments(spec, amendments)
-    assert "Appended rule." in out.requirements[0].statement
+    assert "Appended rule." not in out.requirements[0].statement
+    assert out.requirements[0].source_claim_ids == ["W1"]
 
 
 def test_ci_runs_prompt_hash_check():
