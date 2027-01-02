@@ -38,6 +38,7 @@ Each item is one GitHub pull request in this stack. Base is PR 37.
 14. Dashboard helpers.
 15. Story, stories, and chat helpers.
 16. Export bundle, evals view, and model card.
+17. README rewrite and UI screenshots at 1440 px and 390 px.
 
 App wiring for export, evals, the model card, the sign-off guard, the writer schema, stories, and chat lands in the pull request that adds that module.
 
@@ -75,7 +76,7 @@ Done when: `pytest tests/test_list_runs.py -q` still passes with a latin-1 file,
 
 Depends on: PR54.
 
-Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name that contains the closer. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. Add `uploads/spec-page-1141.tsx.txt` or stop citing it.
+Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name that contains the closer. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. The v2 bundle has no spec-page upload, so this stack does not cite that path.
 
 Done when: `pytest tests/test_contract.py tests/test_models.py tests/test_injection.py -q` fails on those invalid inputs.
 
@@ -91,15 +92,15 @@ Done when: a broken `judge_detection` that treats missing `false_ready` as 0 fai
 
 Depends on: PR42.
 
-Wire `validate_writer_output` into the writer path. Call `signoff_allowed` before sign-off. Route `stages.py` through `delimit_source`. A source name that contains the closer must not write two closers. A plain arbiter amendment with empty `before` still applies. CI runs `engine.prompt_hash.check_manifest`. Origin commit `3660b74` is the typed Given, When, Then writer schema source.
+Wire `validate_writer_output` into the writer path. Call `signoff_allowed` before sign-off. Route `stages.py` through `delimit_source`. A source name that contains the closer must not write two closers. A plain arbiter amendment with empty `before` still applies. CI runs `python -m engine.prompt_hash`, which calls `check_manifest` on `data/evals/recording-manifest.json` and fails on drift. Origin commit `3660b74` is the typed Given, When, Then writer schema source.
 
-Done when: the insurance draft fixture is rejected, and a copy with the validator disabled fails `tests/test_writer_gate_wiring.py`.
+Done when: the insurance draft fixture is rejected, a copy with the validator disabled fails `tests/test_writer_gate_wiring.py`, and `tests/test_prompt_hash.py` fails if the CI step is removed.
 
 ## PR44. Slice1 loader
 
 Depends on: PR43.
 
-`bundled_run_list` returns the six sample ids whose run files exist. `quote_in_source` matches after whitespace normalization. `approval_blockers` may import `engine.gates` and `engine.trust` only after those modules exist. Until then, keep those imports lazy and documented.
+`bundled_run_list` returns the six sample ids whose run files exist. `quote_in_source` matches after whitespace normalization and after stripping list markers (`-`, `*`, `1.`) and table pipes. `approval_blockers` may import `engine.gates` and `engine.trust` only after those modules exist. Until then, keep those imports lazy and documented.
 
 Done when: `pytest tests/test_slice1.py -q` loads all six samples and a loader that returns `{}` fails.
 
@@ -131,7 +132,7 @@ Done when: `python -m engine.eval_runner --approval gated` exits 0 on this head,
 
 Depends on: PR47.
 
-An empty spec fails `gate_score`. `verdict_label` does not return Approved while bars fail or blockers exist. `pipeline_steps` does not mark approval done while checks are blocked. Match quotes in list items and table cells. Check the restate card in the doc set.
+An empty spec fails `gate_score`. `verdict_label` does not return Approved while bars fail or blockers exist. `pipeline_steps` does not mark approval done while checks are blocked. Check the restate card in the doc set.
 
 Done when: `pytest tests/test_trust.py -q` fails if `gate_score` is forced to pass.
 
