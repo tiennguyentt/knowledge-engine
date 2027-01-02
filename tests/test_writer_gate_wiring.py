@@ -1,0 +1,65 @@
+"""Writer schema and sign-off guard must be on the live path."""
+
+from __future__ import annotations
+
+import inspect
+import json
+from pathlib import Path
+
+import pytest
+
+from engine.debate import apply_amendments
+from engine.pipeline import signoff_allowed
+from engine.schemas import Amendment, AmendmentSet, DraftSpec, Requirement
+from engine.stages import accept_writer_payload, build_wiki
+from engine.writer_schema import validate_writer_output
+
+
+def test_insurance_draft_fixture_is_rejected():
+    spec = json.loads(Path("data/andigi/draft-spec.json").read_text(encoding="utf-8"))
+    errors = validate_writer_output(spec)
+    assert errors
+    with pytest.raises(ValueError):
+        accept_writer_payload(spec)
+
+
+def test_build_wiki_routes_sources_through_delimit():
+    assert "guarded_corpus" in inspect.getsource(build_wiki)
+
+
+def test_signoff_blocked_on_gate_errors():
+    run = {"stages": {"gate": {"errors": ["x"]}, "grade_round2": {"verdict": "SATISFIED"}}}
+    assert signoff_allowed(run) is False
+
+
+def test_plain_amendment_with_empty_before_still_applies():
+    spec = DraftSpec(
+        feature_name="t",
+        summary="s",
+        out_of_scope=[],
+        requirements=[
+            Requirement(id="R1", title="t", statement="Keep this.", acceptance_criteria=["ac"], source_claim_ids=["W1"])
+        ],
+    )
+    amendments = AmendmentSet(
+        amendments=[
+            Amendment(
+                requirement_id="R1",
+                finding_ids=["F1"],
+                before="",
+                after="Appended rule.",
+                rationale="arbiter",
+            )
+        ],
+        new_requirements=[],
+        unresolved_human_decisions=[],
+        summary="plain append",
+    )
+    out = apply_amendments(spec, amendments)
+    assert "Appended rule." in out.requirements[0].statement
+
+
+def test_app_calls_signoff_allowed():
+    text = Path("app.py").read_text(encoding="utf-8")
+    assert "signoff_allowed" in text
+    assert "accept_writer_payload" in Path("engine/stages.py").read_text(encoding="utf-8")
