@@ -31,6 +31,11 @@ def test_held_out_rejects_a_path_inside_the_repo(tmp_path: Path):
         load_held_out(str(Path("data").resolve()))
     empty = load_held_out("")
     assert empty["configured"] is False
+    outside = tmp_path / "held"
+    (outside / "cases").mkdir(parents=True)
+    (outside / "index.json").write_text('{"cases": ["../secret"]}', encoding="utf-8")
+    with pytest.raises(HeldOutPathError, match="case"):
+        load_held_out(str(outside))
 
 
 def test_review_panel_reads_the_recorded_sample():

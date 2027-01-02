@@ -44,8 +44,14 @@ def load_held_out(path: str | None = None) -> dict:
         return {"configured": True, "path": str(folder), "cases": [], "keys": [], "missing": True}
     index = json.loads(index_path.read_text(encoding="utf-8"))
     keys = []
+    cases_dir = (folder / "cases").resolve()
     for case_id in index.get("cases") or []:
-        raw = json.loads((folder / "cases" / f"{case_id}.json").read_text(encoding="utf-8"))
+        if Path(str(case_id)).name != str(case_id):
+            raise HeldOutPathError("held-out case id leaves the cases directory")
+        case_path = (cases_dir / f"{case_id}.json").resolve()
+        if case_path.parent != cases_dir:
+            raise HeldOutPathError("held-out case path leaves the cases directory")
+        raw = json.loads(case_path.read_text(encoding="utf-8"))
         keys.append(parse_answer_key(raw))
     return {
         "configured": True,
