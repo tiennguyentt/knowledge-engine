@@ -53,7 +53,7 @@ def counted_changes(
 
 
 def limited_total(changes: list[tuple[int, str]]) -> int:
-    return sum(n for n, _ in counted_changes(changes))
+    return sum(n for n, _ in changes)
 
 
 def ensure_commit(sha: str) -> None:
