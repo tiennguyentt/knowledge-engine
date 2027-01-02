@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "models.json"
@@ -25,8 +26,8 @@ def _check_provider(role: str, spec: dict, providers: dict) -> None:
 
 def _check_limits(limits: dict) -> None:
     for name, value in limits.items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ModelConfigError(f"limit {name} must be a number")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+            raise ModelConfigError(f"limit {name} must be a finite number")
         if value < 0:
             raise ModelConfigError(f"limit {name} must not be negative")
 
@@ -42,6 +43,8 @@ def load_models(path: Path | None = None) -> dict:
         raise ModelConfigError("config/models.json must store writer and judge ids")
     if not writer.get("family") or not judge.get("family"):
         raise ModelConfigError("config/models.json must store writer and judge families")
+    if str(writer["family"]) != str(writer["family"]).strip() or str(judge["family"]) != str(judge["family"]).strip():
+        raise ModelConfigError("family must not have trailing space")
     if str(writer["family"]).casefold() == str(judge["family"]).casefold():
         raise ModelConfigError("writer and judge must use different model families")
     if writer["id"] == judge["id"]:
