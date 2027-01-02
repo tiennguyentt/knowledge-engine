@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pytest
 
-from scripts.check_pr_size import is_code, is_exempt_fixture, limited_total
+from scripts.check_pr_size import is_code, is_exempt_fixture, limited_total, main
 
 
 def test_python_under_data_is_never_size_exempt():
@@ -23,3 +25,15 @@ def test_one_oversized_module_does_not_count_in_the_remaining_total():
 def test_two_oversized_modules_fail():
     with pytest.raises(ValueError, match="more than one oversized module"):
         limited_total([(401, "engine/a.py"), (401, "engine/b.py")])
+
+
+def test_ci_checkout_fetches_history_so_base_sha_exists():
+    text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "fetch-depth: 0" in text
+
+
+def test_missing_base_sha_exits_instead_of_git_crash(monkeypatch):
+    monkeypatch.setenv("GITHUB_BASE_SHA", "0" * 40)
+    monkeypatch.delenv("PR_SIZE_BASE", raising=False)
+    with pytest.raises(SystemExit, match="cannot see base"):
+        main()

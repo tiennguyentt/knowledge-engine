@@ -29,12 +29,43 @@ def is_exempt_fixture(path: str) -> bool:
     return any(path == prefix.rstrip("/") or path.startswith(prefix) for prefix in exempt_prefixes())
 
 
-def changed_numstat(base: str, head: str) -> list[tuple[int, int, str]]:
-    out = subprocess.check_output(
-        ["git", "diff", "--numstat", f"{base}...{head}"],
+def has_commit(sha: str) -> bool:
+    probe = subprocess.run(
+        ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
         cwd=ROOT,
+        capture_output=True,
+    )
+    return probe.returncode == 0
+
+
+def ensure_commit(sha: str) -> None:
+    if has_commit(sha):
+        return
+    fetch = subprocess.run(
+        ["git", "fetch", "--no-tags", "--depth=50", "origin", sha],
+        cwd=ROOT,
+        capture_output=True,
         text=True,
     )
+    if fetch.returncode != 0 or not has_commit(sha):
+        raise SystemExit(
+            f"size check cannot see base {sha}; checkout fetch-depth: 0 so the merge-base exists"
+        )
+
+
+def changed_numstat(base: str, head: str) -> list[tuple[int, int, str]]:
+    ensure_commit(base)
+    try:
+        out = subprocess.check_output(
+            ["git", "diff", "--numstat", f"{base}...{head}"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.STDOUT,
+        )
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(
+            f"size check cannot see base {base}; checkout fetch-depth: 0 so the merge-base exists"
+        ) from exc
     rows = []
     for line in out.splitlines():
         added, deleted, path = line.split("\t", 2)
