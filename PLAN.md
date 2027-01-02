@@ -1,141 +1,173 @@
 # Code phase plan
 
-Build the approved prototype behavior into this Streamlit app. The reference is prototype build 3, sha256 `2ae4910b7ffe1b653cc27b523a7f40e48b74c799ccb9eda850ec66d46d3113d7`. Do not ship the React canvas. Keep the prototype screens, flows, copy, and theme.
+Build the approved prototype into this Streamlit app. The reference is prototype build 3, sha256 `2ae4910b7ffe1b653cc27b523a7f40e48b74c799ccb9eda850ec66d46d3113d7`. Do not ship the React canvas. Keep the prototype screens, flows, copy, and theme.
 
-GitHub `main` is `3e60947`, the merge of pull request 36. That is the base of this import. It is not an initial commit. PR1 therefore lands on that history. Later PRs stay under 400 changed lines. Each PR has its own Done-when check. Live model calls stay on the owner box. This VM uses mocked tests only. Do not read QA answer keys.
+This stack bases on pull request 37 at `ebcde15b`. GitHub `main` is `3e60947`. Live model calls stay on the owner box. This VM uses mocked tests only.
 
-UI screenshots and browser checks are at 1440 px and 390 px, including the README demo.
+UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screenshot is extra evidence, not the Done-when test.
+
+## Size rule
+
+`scripts/check_pr_size.py` fails when a PR changes more than 400 lines of code against its base. `config/size-exempt-prefixes.txt` lists fixture path prefixes. Files under those prefixes that are not code (not `.py`, `.js`, `.ts`, `.tsx`, `.mjs`, `.cjs`) are exempt. Code files are never exempt.
+
+## Closed unit rule
+
+Each head in this stack must import only `engine` modules that exist at or below it. `scripts/check_engine_imports.py` imports every `engine/*.py` file on the head. `pytest tests/ -q` must pass on that head. A new module lands with a test that fails if the module is removed or always returns a dummy value.
+
+## Answer keys
+
+Product eval fixtures named `answer-key.json` come from the v2 prototype bundle `refs/bundle/cursor/writer-schema-gates-b6b4`. They are not independent QA keys. Do not read independent QA answer keys. Do not invent labels.
 
 ## Landing order
 
-1. PR1 run 14 writer schema and retry fixes
-2. PR2 sidebar and theme
-3. PR3 restate card
-4. PR4 five documents
-5. PR5 review, push back, and Finalize
-6. PR6 chat
-7. PR7 evals
-8. PR8 export
-9. PR9 gate 3, independent writer and judge
-10. PR10 gate 4, AI fix cannot break a passing spec
-11. PR11 gate 7, repeated live runs and spread
+Each item is one GitHub pull request in this stack. Base is PR 37.
 
-## Dependencies
+1. This plan, the size check, and the engine import check.
+2. Data fixtures, provenance, and the moved doc checker.
+3. Contract, models, injection, and llm default.
+4. Eval split, held-out loader, stage model, and review panel.
+5. Writer schema, prompt hash, pipeline guards, and stages routed through `delimit_source`.
+6. Slice1 sample loader and the recorded `data/runs` files it lists.
+7. Quality gates.
+8. Provider adapters.
+9. Eval runner.
+10. Trust helpers.
+11. Document checks.
+12. Docs helpers and the restate card.
+13. Dashboard helpers.
+14. Story, stories, and chat helpers.
+15. Export bundle, evals view, and model card.
 
-PR1 branches from GitHub `main` at `3e60947`. PR2 waits for PR1. PR3 waits for PR2. PR4 waits for PR3. PR5 waits for PR4. PR6 waits for PR5. PR7 waits for PR2. PR8 waits for PR5. PR9 waits for PR1 and PR7. PR10 waits for PR6. PR11 waits for PR9.
+App wiring for export, evals, the model card, the sign-off guard, the writer schema, stories, and chat lands in the pull request that adds that module.
 
-PR2 through PR8 may touch `app.py`, `theme.py`, and the matching tests. PR9 and PR11 may touch `scripts/live_proof.py`, `engine/models.py`, `config/models.json`, and live-proof tests. PR10 may touch `engine/chat.py` and chat tests.
+## PR38. Plan and CI guards
 
-## PR1. Run 14 writer schema and retry fixes
+Depends on: PR 37.
 
-Depends on: GitHub `main` at `3e60947` (merge of pull request 36).
+Files: `PLAN.md`, `scripts/check_pr_size.py`, `scripts/check_engine_imports.py`, `config/size-exempt-prefixes.txt`, `tests/test_pr_size.py`, `.github/workflows/ci.yml`.
 
-Files: the existing app, plus `engine/writer_schema.py`, `scripts/live_proof.py`, and the run 14 tests.
+Done when: `pytest tests/test_pr_size.py tests/test_session_key.py -q` passes, `python scripts/check_engine_imports.py` imports every `engine/*.py` file, and a code file is never size-exempt.
 
-Change: rebase commit `3660b74` onto `3e60947`. The writer schema carries case requirement ids and Given, When, Then parts. A 500, 502, 503, or 504 retries one call up to 2 times inside the call cap. `--resume` keeps completed trials.
+## PR40. Data fixtures
 
-Done when: `pytest tests/test_writer_gate_wiring.py tests/test_live_proof.py -q` passes, and the real insurance-draft fixture is rejected until those gate fields are present.
+Depends on: PR38.
 
-## PR2. Sidebar and theme
+Fixtures under `data/` are size-exempt when they are not code. Product `answer-key.json` files come from the v2 bundle packs. `data/evals/andigi-answer-key.json` is the insurance eval key. The six pack keys under `data/northwind*`, `data/docset/sources/{graduation,rebalance}`, and `data/docset/ke-sample-ops/pack` are pack planted-defect keys from the same bundle.
 
-Depends on: PR1.
+Move `check_docs.py` to `scripts/` and `test_check_docs.py` to `tests/` so CI runs them. Remove exact duplicate source files. Keep one copy per pack. Add `data/PROVENANCE.md`. Parse every remaining fixture. Check every `data/evals/index.json` path.
 
-Files: `app.py`, `theme.py`, `tests/test_sidebar_theme.py`.
+Recorded run files from the v2 bundle land here, including `northwind-*.json`, `support-*.json`, `operations-*.json`, and `payments-*.json`. `list_runs` must skip files that lack `stages.grade_round1` so the v1 landing screen still loads.
 
-Change: match the prototype sidebar. Nav is Eval, Documents, Flow, Review, Chat, and Run history. The sidebar collapses. Theme tokens follow the prototype.
+Generated docs stay Draft until Finalize. Each pack has Restate card, PRD, SAD, HLD, and LLD fixtures. Status in those files is Draft.
 
-Done when: a browser check at 1440 and 390 shows those six nav items, and collapse still leaves the current screen reachable.
+Done when: `pytest tests/test_fixtures.py tests/test_check_docs.py -q` parses every fixture and every index path, and v1 AppTest still passes.
 
-## PR3. Restate card
+## PR41. Contract, models, injection, llm
 
-Depends on: PR2.
+Depends on: PR40.
 
-Files: `app.py`, `engine/restate.py`, `tests/test_restate_card.py`.
+Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name that contains the closer. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. Add `uploads/spec-page-1141.tsx.txt` or stop citing it.
 
-Change: show the restate card with Goal, Success measure, and Decision rules, each with the source quote. Docs stay unwritten until the card is confirmed.
+Done when: `pytest tests/test_contract.py tests/test_models.py tests/test_injection.py -q` fails on those invalid inputs.
 
-Done when: confirming the card opens Documents, and Back to samples returns home. Screenshots at 1440 and 390.
+## PR42. Eval split
 
-## PR4. Five documents
+Depends on: PR41.
 
-Depends on: PR3.
+`judge_detection` errors when `false_ready` is missing. Cover eval split, held-out, stage model, and review panel. Include `tests/test_slice0.py` for the spec state walk.
 
-Files: `app.py`, `engine/docs.py`, `tests/test_five_docs.py`.
+Done when: a broken `judge_detection` that treats missing `false_ready` as 0 fails a test.
 
-Change: Documents shows the five prototype docs: Restate card, PRD, SAD, HLD, and LLD. Status stays Draft until Finalize.
+## PR43. Writer schema and pipeline guards
 
-Done when: each of the five tabs opens its document, and the Documents count reads 5. Screenshots at 1440 and 390.
+Depends on: PR42.
 
-## PR5. Review, push back, and Finalize
+Wire `validate_writer_output` into the writer path. Call `signoff_allowed` before sign-off. Route `stages.py` through `delimit_source`. A source name that contains the closer must not write two closers. A plain arbiter amendment with empty `before` still applies. CI runs `engine.prompt_hash.check_manifest`. Origin commit `3660b74` is the typed Given, When, Then writer schema source.
 
-Depends on: PR4.
+Done when: the insurance draft fixture is rejected, and a copy with the validator disabled fails `tests/test_writer_gate_wiring.py`.
 
-Files: `app.py`, `engine/stage_model.py`, `tests/test_review_finalize.py`.
+## PR44. Slice1 loader
 
-Change: Review lists rows, questions, and conflicts. Each row has Accept and Push back. Push back stays after bulk accept. Finalize stays blocked until review is complete, then asks for the confirmation checkbox. Finalize marks the five documents Final and locks review. Reopen returns them to Draft.
+Depends on: PR43.
 
-Done when: a pushed-back row is still pushed back after Accept pending rows, and Finalize stays disabled until that review is complete. Screenshots at 1440 and 390.
+`bundled_run_list` returns the six sample ids whose run files exist. `quote_in_source` matches after whitespace normalization. `approval_blockers` may import `engine.gates` and `engine.trust` only after those modules exist. Until then, keep those imports lazy and documented.
 
-## PR6. Chat
+Done when: `pytest tests/test_slice1.py -q` loads all six samples and a loader that returns `{}` fails.
 
-Depends on: PR5.
+## PR45. Quality gates
 
-Files: `app.py`, `engine/chat.py`, `tests/test_chat_screen.py`.
+Depends on: PR44.
 
-Change: Chat starts empty. A new thread can be opened. Scope covers the five documents. A proposed fix writes only after Accept.
+`gate_numbers_agree` catches 5 vs 2 days, 80% vs 50%, 48 hours vs 48 days, and assumption-labelled statements. Accept locator `CEO, line 22` when the quote is on line 22.
 
-Done when: a new chat has no starter messages, and Accept is required before the spec changes. Screenshots at 1440 and 390.
+Done when: `pytest tests/test_gates.py -q` fails if `run_gates` returns nothing.
 
-## PR7. Evals
+## PR46. Providers
 
-Depends on: PR2.
+Depends on: PR45.
 
-Files: `app.py`, `engine/evals_view.py`, `tests/test_evals_screen.py`.
+Classify billing stops by HTTP status and error fields, not the word billing in an HTTP 200 body. `null` or a list body raises `ProviderError`. `chat` is an alias of `complete`.
 
-Change: Eval shows the verdict, citation coverage, questions resolved, blocking items, conflicts, and the three live gates: Independent writer and judge, AI fixes cannot break the spec, and Live runs give the same result.
+Done when: `pytest tests/test_providers.py -q` fails if the 429 or missing-key guards are bypassed.
 
-Done when: Eval shows those three live-gate labels, and a failing gate reads Fail. Screenshots at 1440 and 390.
+## PR47. Eval runner
 
-## PR8. Export
+Depends on: PR46 and the modules `eval_runner` imports, including `engine.story` or a lazy import that only runs when that module exists.
 
-Depends on: PR5.
+Copy recorded run files from the v2 bundle. Do not invent runs. Tests fail on a planted crash in `engine.eval_runner`.
 
-Files: `app.py`, `engine/export_github.py`, `tests/test_export_bundle.py`.
+Done when: `python -m engine.eval_runner --approval gated` exits 0 on this head, or exits with a missing-file list that names only runs absent from the bundle.
 
-Change: Export stays blocked until Finalize. After Finalize, export downloads the spec-kit bundle with the restate card, PRD, SAD, HLD, LLD, deferred questions, and reviewer answers.
+## PR48. Trust
 
-Done when: Export is unavailable before Finalize, and after Finalize the download contains those five documents. Screenshots at 1440 and 390.
+Depends on: PR47.
 
-## PR9. Gate 3, independent writer and judge
+An empty spec fails `gate_score`. `verdict_label` does not return Approved while bars fail or blockers exist. `pipeline_steps` does not mark approval done while checks are blocked. Match quotes in list items and table cells. Check the restate card in the doc set.
 
-Depends on: PR1 and PR7.
+Done when: `pytest tests/test_trust.py -q` fails if `gate_score` is forced to pass.
 
-Files: `config/models.json`, `engine/models.py`, `scripts/live_proof.py`, `tests/test_live_proof.py`.
+## PR49. Document checks
 
-Change: Gemini writes. The judge is a separate agent step from a different model family. The writer model does not judge its own output. A same-family pair does not count. Add a small calibration set of cases with human verdicts. Run the judge on that set. Report judge-human agreement as matching verdicts divided by labelled cases. The stated bar is 0.80. Do not invent labels. The owner supplies the human verdicts.
+Depends on: PR48.
 
-Done when: a mocked run records writer family `google` and a different judge family, a same-family pair is rejected before any call, and a mocked test checks that agreement is scored against the 0.80 bar when labels exist.
+Reject blank and duplicate decision IDs. Accept a Draft decision marked "Open question for engineer" with no quote, and still check any quote on that line. A missing pack dir or doc key raises a clear error. Check the restate card.
 
-Not proven: the owner-labelled calibration set, and the judge-human agreement number on that set. Those do not exist yet. Do not invent labels.
+Done when: `pytest tests/test_doc_checks.py -q` fails on blank or duplicate decision IDs.
 
-## PR10. Gate 4, AI fix cannot break a passing spec
+## PR50. Docs and restate
 
-Depends on: PR6.
+Depends on: PR49.
 
-Files: `engine/chat.py`, `tests/test_ai_fix_gate.py`.
+Restate card shows Goal, Success measure, and Decision rules with source quotes. Docs stay unwritten until the card is confirmed.
 
-Change: before an AI fix is applied, rerun the gates on the proposed spec. If the current spec passes and the proposal fails any gate, reject the fix and keep the passing spec.
+Done when: `pytest tests/test_restate_card.py -q` passes.
 
-Done when: a mocked fix that breaks a gate is rejected, and the spec hash stays the same.
+## PR51. Dashboard
 
-## PR11. Gate 7, repeated live runs and spread
+Depends on: PR50.
 
-Depends on: PR9.
+Done when: `pytest tests/test_dashboard.py -q` fails if score tiles are empty for a recorded sample.
 
-Files: `scripts/live_proof.py`, `tests/test_live_proof.py`.
+## PR52. Story and chat
 
-Change: gate 7 is repeated live runs, at least 3 trials per case, with the per-gate spread reported as the highest score minus the lowest score. Mocked providers do not meet gate 7. This PR ships the runner and a mocked test that checks the results shape. Live trials run on the owner box.
+Depends on: PR51.
 
-Done when: the mocked test writes at least 3 trial slots per case, and the results file contains the per-gate spread.
+Keep every case separate. Gate 4 rejects text copied from another case. A missing chat sample raises. An unknown requirement id raises. A quote that wraps lines 16-17 cites line 16. Wire `engine.stories` and `engine.chat` into the app. Add `tests/test_chat_screen.py`. Add a test that fails when the improve gate is skipped.
 
-Not proven: live trials on the owner box. Those must use real providers, at least 3 trials per case, and the per-gate spread. Mocked providers do not meet gate 7.
+Done when: `pytest tests/test_chat_screen.py tests/test_ai_fix_gate.py -q` rejects a northwind sentence written into insurance R1.
+
+## PR53. Export, evals, model card
+
+Depends on: PR52.
+
+Block the export zip until approval. Include the restate card, deferred questions, and reviewer answers. Evals view does not crash on missing run files. A failing gate reads Fail, not "Below bar". A missing writer family does not count as independent.
+
+Done when: `pytest tests/test_export_bundle.py tests/test_evals_screen.py -q` fails if export returns empty bytes before approval.
+
+## Gate 3
+
+When owner human labels are missing, gate 3 reports Not proven. It never invents a label or an agreement number.
+
+## Gate 7
+
+Live runs, at least 3 trials per case, with per-gate spread. Mocked providers do not meet gate 7.

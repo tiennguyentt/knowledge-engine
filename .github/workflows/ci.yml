@@ -15,6 +15,12 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python scripts/check_engine_imports.py
+      - name: pr size
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_pr_size.py
       - name: no tracked secret files
         run: |
           python3 -c '
