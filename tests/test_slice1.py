@@ -116,6 +116,49 @@ def test_second_source_quote_is_checked():
     assert any(hit.get("kind") == "quote-missing" and "Invented second-source" in (hit.get("quote") or "") for hit in hits)
 
 
+def test_extra_citation_reusing_claim_id_is_checked():
+    run = load_bundled_run("insurance")
+    spec = {
+        "requirements": [{
+            "id": "R1",
+            "title": "FNOL",
+            "statement": "Customers file the loss in the app.",
+            "source_claim_ids": ["W3"],
+            "citations": [{
+                "claim_id": "W3",
+                "source_file": "policy-claims-handling.md",
+                "quote": "Invented extra citation on a real claim id.",
+            }],
+        }]
+    }
+    hits = check_citations(run, spec)
+    assert any("Invented extra citation" in (hit.get("quote") or "") for hit in hits)
+
+
+def test_wrapped_quote_later_line_and_wrong_speaker_fail():
+    lines = ["title"] + [f"pad {i}" for i in range(2, 8)]
+    lines.append("Customers file the loss in the app.")
+    lines.append("Photos, a description, the incident date.")
+    source = "\n".join(lines)
+    quote = "Customers file the loss in the app. Photos, a description, the incident date."
+    assert quote_in_source(quote, source, locator="line 8")
+    assert quote_in_source(quote, source, locator="line 9")
+    assert not quote_in_source(quote, source, locator="line 1")
+    ceo = "**CEO:** Forty-eight hours from approval to money in the customer's account.\n"
+    assert quote_in_source(
+        "Forty-eight hours from approval to money in the customer's account.",
+        ceo,
+        speaker="CEO",
+        locator="CEO, line 1",
+    )
+    assert not quote_in_source(
+        "Forty-eight hours from approval to money in the customer's account.",
+        ceo,
+        speaker="CEO",
+        locator="CTO, line 1",
+    )
+
+
 def _sourced_spec(statement: str) -> DraftSpec:
     return DraftSpec(
         feature_name="t",
@@ -153,7 +196,7 @@ def test_unsourced_amendment_does_not_replace_a_sourced_requirement():
     out = apply_amendments(_sourced_spec(original), whole)
     assert out.requirements[0].statement == original
     assert invented not in out.requirements[0].statement
-    assert "W1" not in out.requirements[0].source_claim_ids
+    assert out.requirements[0].source_claim_ids == ["W1"]
     fragment = AmendmentSet(
         amendments=[
             Amendment(
@@ -170,4 +213,4 @@ def test_unsourced_amendment_does_not_replace_a_sourced_requirement():
     )
     partial = apply_amendments(_sourced_spec(original), fragment)
     assert invented not in partial.requirements[0].statement
-    assert "W1" not in partial.requirements[0].source_claim_ids
+    assert partial.requirements[0].source_claim_ids == ["W1"]

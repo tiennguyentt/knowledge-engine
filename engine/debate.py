@@ -161,7 +161,6 @@ def apply_amendments(spec: DraftSpec, amendments: AmendmentSet) -> DraftSpec:
                 continue
             if am.before and am.before in req["statement"]:
                 if req.get("source_claim_ids"):
-                    req["source_claim_ids"] = []
                     continue
                 req["statement"] = req["statement"].replace(am.before, am.after)
             else:
@@ -171,6 +170,8 @@ def apply_amendments(spec: DraftSpec, amendments: AmendmentSet) -> DraftSpec:
                         req["acceptance_criteria"][i] = ac.replace(am.before, am.after)
                         replaced = True
                 if not replaced and am.after:
+                    if req.get("source_claim_ids"):
+                        continue
                     if not am.before:
                         req["statement"] = (req["statement"] + " " + am.after).strip()
                     else:

@@ -241,15 +241,21 @@ def quote_in_source(
         return False
     speaker_name = (speaker or "").strip()
     locator_tokens = _locator_tokens(locator)
+    loc_speaker_match = re.search(r"^([A-Za-z][A-Za-z0-9 ./-]*?),\s*line\s+\d+", locator or "", re.I)
+    loc_speaker = (loc_speaker_match.group(1).strip() if loc_speaker_match else "")
+    if speaker_name and loc_speaker and speaker_name.casefold() != loc_speaker.casefold():
+        return False
     line_match = re.search(r"\bline\s+(\d+)\b", locator or "", re.I)
     if line_match:
         span = quote_line_span(quote, source_text)
-        if span is None or span[0] != int(line_match.group(1)):
+        claimed_line = int(line_match.group(1))
+        if span is None or claimed_line < span[0] or claimed_line > span[1]:
             return False
-        if speaker_name:
+        check_speaker = speaker_name or loc_speaker
+        if check_speaker:
             lines = (source_text or "").splitlines()
-            window = "\n".join(lines[max(0, span[0] - 3) : span[1]])
-            if speaker_name not in window:
+            window = "\n".join(lines[max(0, claimed_line - 3) : min(len(lines), claimed_line + 1)])
+            if check_speaker not in window:
                 return False
         return True
     claimed_section = _section_number(locator)
@@ -315,9 +321,9 @@ def quote_cite_ok(quote: str, source_text: str, cite: str) -> bool:
     actual = quote_line_span(quote, source_text)
     if claimed is None or actual is None:
         return False
-    if claimed[0] != actual[0]:
+    if claimed[0] < actual[0] or claimed[0] > actual[1]:
         return False
-    if claimed[1] not in {actual[0], actual[1]}:
+    if claimed[1] not in {claimed[0], actual[1]} and claimed[1] > actual[1]:
         return False
     lines = (source_text or "").splitlines()
     start = claimed[0]
@@ -488,9 +494,21 @@ def check_citations(run: dict, spec: dict | None = None) -> list[dict]:
             extra_id = extra.get("claim_id") or ""
             extra_quote = extra.get("quote") or ""
             extra_file = extra.get("source_file") or ""
+            extra_text = sources.get(extra_file, "")
+            if extra_quote and not quote_in_source(extra_quote, extra_text):
+                findings.append({
+                    "id": f"cite-invented-{req['id']}-{extra_id or extra_file}",
+                    "requirement_id": req["id"],
+                    "claim_id": extra_id,
+                    "severity": "critical",
+                    "kind": "citation-support",
+                    "message": f"{req['id']} has an invented secondary citation.",
+                    "quote": extra_quote,
+                    "source_file": extra_file,
+                })
+                continue
             if extra_id and extra_id in ids:
                 continue
-            extra_text = sources.get(extra_file, "")
             if extra_id and extra_id not in claims:
                 findings.append({
                     "id": f"cite-invented-{req['id']}-{extra_id}",
@@ -499,17 +517,6 @@ def check_citations(run: dict, spec: dict | None = None) -> list[dict]:
                     "severity": "critical",
                     "kind": "citation-support",
                     "message": f"{req['id']} has an invented secondary citation {extra_id}.",
-                    "quote": extra_quote,
-                    "source_file": extra_file,
-                })
-            elif extra_quote and not quote_in_source(extra_quote, extra_text):
-                findings.append({
-                    "id": f"cite-invented-{req['id']}-{extra_id or extra_file}",
-                    "requirement_id": req["id"],
-                    "claim_id": extra_id,
-                    "severity": "critical",
-                    "kind": "citation-support",
-                    "message": f"{req['id']} has an invented secondary citation.",
                     "quote": extra_quote,
                     "source_file": extra_file,
                 })
