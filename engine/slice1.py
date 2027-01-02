@@ -524,7 +524,7 @@ def check_citations(run: dict, spec: dict | None = None) -> list[dict]:
 
 
 NUMBER_RE = re.compile(
-    r"(\d[\d,]*)\s*(days?|hours?|minutes?|vnd|%|business days?)?",
+    r"(\d[\d,]*)\s*(days?|hours?|minutes?|seconds?|months?|vnd|%|business days?|dollars?|euros?)?",
     re.I,
 )
 WORD_NUMBERS = {
