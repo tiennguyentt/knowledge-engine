@@ -1,0 +1,14 @@
+{
+  "sample_id": "insurance",
+  "turns": [
+    {
+      "requirement_id": "R1",
+      "role": "assistant",
+      "text": "R1 is first notice of loss. Customers file the claim in the app."
+    }
+  ],
+  "improve": {
+    "requirement_id": "R1",
+    "append": " The claim id is stored with the notice."
+  }
+}

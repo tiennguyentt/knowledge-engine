@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import importlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -13,8 +13,18 @@ from engine.slice1 import load_bundled_run
 
 
 def test_import_does_not_require_story():
-    assert importlib.import_module("engine.eval_runner")
-    assert "engine.story" not in sys.modules
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import engine.eval_runner, sys; assert 'engine.story' not in sys.modules",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])},
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_score_case_is_not_a_stub():

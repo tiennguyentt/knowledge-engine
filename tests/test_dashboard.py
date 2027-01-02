@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 from engine.dashboard import decide_steps, rail_steps, score_tiles
 from engine.slice1 import approval_blockers, load_bundled_run, open_questions
@@ -16,7 +19,18 @@ def _state(run: dict, **extra) -> dict:
 
 
 def test_import_does_not_require_story():
-    assert "engine.story" not in sys.modules
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import engine.dashboard, sys; assert 'engine.story' not in sys.modules",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])},
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_score_tiles_are_not_empty():

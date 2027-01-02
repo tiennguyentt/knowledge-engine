@@ -22,10 +22,12 @@ import intro
 import theme
 from engine import compiler, drift, evals, handoff, ledger, sponsored, standards, team, timemachine
 from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
+from engine.chat import render_recorded_chat
 from engine.dashboard import render_dashboard
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
 from engine.restate import render_restate_card
 from engine.schemas import DraftSpec
+from engine.stories import render_stories
 
 st.set_page_config(page_title="Knowledge Engine", page_icon="assets/favicon.png", layout="wide")
 theme.inject()
@@ -1616,8 +1618,10 @@ else:
                 render_hero(_run)
                 render_dashboard(st, _run)
                 render_restate_card(st, _run)
+                render_stories(st, _run)
             elif ws == "Debate":
                 render_chat(_run)
+                render_recorded_chat(st, _run)
             elif ws == "Verify":
                 render_shipped_feature(_run)
             else:
