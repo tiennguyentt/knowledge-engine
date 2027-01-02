@@ -6,7 +6,9 @@ import io
 import json
 import zipfile
 
-from engine.export_github import github_bundle
+from pathlib import Path
+
+from engine.export_github import github_bundle, render_export
 from engine.slice1 import load_bundled_run
 
 
@@ -39,3 +41,31 @@ def test_export_includes_restate_deferred_and_answers():
     data = zipfile.ZipFile(io.BytesIO(payload))
     assert json.loads(data.read("deferred.json"))["Q1"]["owner"] == "ops"
     assert json.loads(data.read("manifest.json"))["approval_state"] == "Draft"
+
+
+def test_app_render_export_is_gated():
+    text = Path("engine/export_github.py").read_text(encoding="utf-8")
+    assert "signoff_allowed" in text
+    assert "Export GitHub bundle is blocked until approval" in text
+    assert "render_export" in Path("app.py").read_text(encoding="utf-8")
+
+
+class _St:
+    def __init__(self):
+        self.warning_text = ""
+        self.downloaded = False
+
+    def warning(self, text):
+        self.warning_text = text
+
+    def download_button(self, *args, **kwargs):
+        self.downloaded = True
+
+
+def test_render_export_blocks_unapproved_run():
+    run = load_bundled_run("insurance")
+    run.setdefault("stages", {})["grade_round2"] = {"verdict": "NEEDS_REVISION"}
+    st_mod = _St()
+    render_export(st_mod, run)
+    assert st_mod.downloaded is False
+    assert "blocked" in st_mod.warning_text.lower()

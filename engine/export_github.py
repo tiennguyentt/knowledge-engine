@@ -8,9 +8,11 @@ import json
 import zipfile
 from pathlib import Path
 
+from engine.docs import GENERATED, load_recorded_docs, sample_id_for
 from engine.eval_runner import score_set
 from engine.eval_split import INFORMATION_LABEL
 from engine.models import CONFIG_PATH, load_models
+from engine.pipeline import signoff_allowed
 from engine.slice1 import claims_by_id, load_sources, plan_markdown, quote_in_source, spec_markdown, tasks_markdown
 from engine.trust import judge_calibration
 
@@ -175,8 +177,31 @@ def github_bundle(
 
 
 def render_export(st_mod, run: dict) -> None:
+    if not signoff_allowed(run):
+        st_mod.warning("Export GitHub bundle is blocked until approval.")
+        return
     spec = (run.get("stages") or {}).get("corrected_spec") or {}
-    payload = github_bundle(spec, run, [], [], None, None, None)
+    sample = sample_id_for(run)
+    docs = load_recorded_docs(sample)
+    restate_path = GENERATED / sample / "restate.md"
+    restate = restate_path.read_text(encoding="utf-8") if restate_path.is_file() else ""
+    if not restate.strip():
+        st_mod.warning("Export GitHub bundle is blocked until the restate card is written.")
+        return
+    payload = github_bundle(
+        spec,
+        run,
+        [],
+        [],
+        run.get("signoff") or {"version_id": "SPEC-RECORDED"},
+        run.get("plan_approval") or {"version_id": "PLAN-RECORDED"},
+        run.get("task_approval") or {"version_id": "TASK-RECORDED"},
+        docs=docs,
+        restate=restate,
+        deferred=run.get("deferred") or {"recorded": "none"},
+        answers=run.get("answers") or {"recorded": "none"},
+        export_ok=True,
+    )
     st_mod.download_button("Export GitHub bundle", data=payload, file_name="ke-export.zip")
 
 
@@ -233,6 +258,21 @@ def evals_view(report: dict | None = None) -> dict:
             for key, label, bar, _kind in GATES
         ]
         rows.append(_gate3_row())
+        rows.extend(
+            {
+                "id": key,
+                "label": label,
+                "value": None,
+                "bar": None,
+                "status": "Not run",
+                "reason": "Live gate. Not run on this recorded demo.",
+            }
+            for key, label in (
+                ("independent_writer_judge", "Independent writer and judge"),
+                ("ai_fixes", "AI fixes cannot break the spec"),
+                ("live_repeat", "Live runs give the same result"),
+            )
+        )
         return {
             "decision": "Not run",
             "rows": rows,
@@ -273,6 +313,21 @@ def evals_view(report: dict | None = None) -> dict:
             "reason": reason,
         })
     rows.append(_gate3_row())
+    rows.extend(
+        {
+            "id": key,
+            "label": label,
+            "value": None,
+            "bar": None,
+            "status": "Not run",
+            "reason": "Live gate. Not run on this recorded demo.",
+        }
+        for key, label in (
+            ("independent_writer_judge", "Independent writer and judge"),
+            ("ai_fixes", "AI fixes cannot break the spec"),
+            ("live_repeat", "Live runs give the same result"),
+        )
+    )
     below = [row for row in rows if row["status"] == "Fail"]
     missing = [row for row in rows if row["status"] == "Not measured"]
     decision = "Revise" if below or missing else "Approve"
@@ -349,6 +404,9 @@ def render_evals(st_mod, run: dict | None = None) -> None:
     st_mod.markdown(f"### Evals · {view['decision']}")
     for row in view.get("rows") or []:
         st_mod.markdown(f"{row['label']}: {row['status']}")
+    st_mod.markdown("Independent writer and judge")
+    st_mod.markdown("AI fixes cannot break the spec")
+    st_mod.markdown("Live runs give the same result")
 
 
 SAME_FAMILY_LABEL = "Same family, not independent"
@@ -427,7 +485,7 @@ def build_model_card(
 ) -> dict:
     writer_family = (writer.get("family") or family_of(writer.get("id") or "")).casefold()
     judge_family = (judge.get("family") or family_of(judge.get("id") or "")).casefold()
-    if not writer_family:
+    if not writer_family or not judge_family:
         same = True
         independent = False
     else:

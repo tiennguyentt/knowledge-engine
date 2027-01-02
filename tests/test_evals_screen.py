@@ -31,3 +31,16 @@ def test_missing_writer_family_is_not_independent():
     card = build_model_card({"id": "", "family": ""}, {"id": "openai/gpt-4.1", "family": "openai"}, "Your key", 0, "Not proven", "Draft")
     assert card["independent"] is False
     assert card["blocks_approval"] is True
+
+
+def test_missing_judge_family_is_not_independent():
+    card = build_model_card({"id": "google/gemini", "family": "google"}, {"id": "", "family": ""}, "Your key", 0, "Not proven", "Draft")
+    assert card["independent"] is False
+    assert card["blocks_approval"] is True
+
+
+def test_evals_view_lists_live_gate_labels():
+    labels = {row["label"] for row in evals_view({"cases": [], "missing_runs": True})["rows"]}
+    assert "Independent writer and judge" in labels
+    assert "AI fixes cannot break the spec" in labels
+    assert "Live runs give the same result" in labels
