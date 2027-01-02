@@ -25,6 +25,11 @@ def test_write_docs_loads_canonical_packs():
         assert docs["prd"]
 
 
+def test_check_sample_docs_missing_pack_does_not_raise():
+    results = check_sample_docs("northwind")
+    assert isinstance(results, list)
+
+
 def test_unknown_pack_raises():
     with pytest.raises(KeyError, match="unknown sample"):
         source_pack("missing-pack")

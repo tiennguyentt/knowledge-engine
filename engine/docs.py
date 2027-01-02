@@ -57,7 +57,10 @@ def check_sample_docs(sample_id: str | dict, docs: dict[str, str] | None = None)
             return [{"doc": "none", "failures": ["empty docs"], "unresolved": []}]
         return check_doc_set(texts, pack=source_pack("northwind"))
     texts = docs if docs is not None else load_recorded_docs(sample_id)
-    return check_doc_set(texts, pack=source_pack(sample_id))
+    try:
+        return check_doc_set(texts, pack=source_pack(sample_id))
+    except FileNotFoundError as err:
+        return [{"doc": "spec", "failures": [str(err)], "unresolved": []}]
 
 
 def generated_after_parent(mode: str, approvals: dict | None) -> list[str]:
