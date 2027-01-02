@@ -53,11 +53,12 @@ def _load_dotenv() -> None:
     env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
     if not os.path.exists(env_file):
         return
-    for line in open(env_file, encoding="utf-8"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, _, value = line.partition("=")
-            os.environ.setdefault(key.strip(), value.strip())
+    with open(env_file, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                os.environ.setdefault(key.strip(), value.strip())
 
 
 _load_dotenv()
@@ -104,10 +105,18 @@ def stop_reason_for(status: int, body: str) -> str:
     return ""
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ProviderError(f"redirect refused: {code}")
+
+
 def default_transport(method: str, url: str, headers: dict[str, str], body: bytes) -> tuple[int, str, str]:
+    if not (url or "").startswith("https://"):
+        raise ProviderError("https required")
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with opener.open(request, timeout=120) as response:
             content_type = response.headers.get("Content-Type") or ""
             return int(response.status), response.read().decode("utf-8"), content_type
     except urllib.error.HTTPError as err:
@@ -238,8 +247,8 @@ def complete(
             body_snippet=safe[:200],
         )
     if provider == "gemini":
-        return _gemini_text(payload)
-    return _openai_text(payload)
+        return redact(_gemini_text(payload), [key])
+    return redact(_openai_text(payload), [key])
 
 
 chat = complete

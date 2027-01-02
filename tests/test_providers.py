@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from engine.providers import ProviderError, chat, complete, stop_reason_for
+from engine.providers import ProviderError, chat, complete, default_transport, stop_reason_for
 
 
 def test_http_200_billing_word_is_not_a_billing_stop():
@@ -51,6 +51,24 @@ def test_429_and_null_body(monkeypatch):
 
     with pytest.raises(ProviderError, match="list"):
         complete("writer", "s", "u", models=models, transport=list_body)
+
+
+def test_success_reply_redacts_the_key(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-secret-key")
+    models = {
+        "writer": {"id": "x", "provider": "openrouter"},
+        "providers": {"openrouter": {"key_env": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1"}},
+    }
+
+    def echo(_m, _u, _h, _b):
+        return 200, json.dumps({"choices": [{"message": {"content": "keep sk-secret-key private"}}]}), "application/json"
+
+    assert "sk-secret-key" not in complete("writer", "s", "u", models=models, transport=echo)
+
+
+def test_transport_requires_https():
+    with pytest.raises(ProviderError, match="https"):
+        default_transport("POST", "http://example.invalid", {}, b"{}")
 
 
 def test_chat_is_complete():
