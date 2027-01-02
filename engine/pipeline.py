@@ -14,11 +14,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from engine import team
-from engine.debate import apply_amendments, run_debate
 from engine.gate import run_gate
-from engine.llm import LLM, BudgetExhausted
 from engine.schemas import AmendmentSet, DraftSpec
-from engine.stages import TRUTH_HIERARCHY, advise, build_wiki, check_conflicts, draft_from_wiki, grade_spec
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 RUNS_DIR = DATA_DIR / "runs"
@@ -104,12 +101,16 @@ class _EvalLog:
 
 
 def run_pipeline(
-    llm: LLM,
+    llm,
     on_progress: ProgressCb | None = None,
     on_event: Callable[[dict], None] | None = None,
     on_text: Callable[[str], None] | None = None,
     evidence_dir: Path = EVIDENCE_DIR,
 ) -> dict:
+    from engine.debate import apply_amendments, run_debate
+    from engine.llm import BudgetExhausted
+    from engine.stages import TRUTH_HIERARCHY, advise, build_wiki, check_conflicts, draft_from_wiki, grade_spec
+
     progress = on_progress or (lambda s, st: None)
     log = _EvalLog()
     lifecycle: list[dict] = []

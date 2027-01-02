@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from engine.docs import check_sample_docs, decision_rows, docs_ready, source_pack
+from engine.docs import check_sample_docs, decision_rows, docs_ready, drop_relative_doc_links, source_pack
+
+
+def test_relative_markdown_doc_links_are_dropped():
+    text = drop_relative_doc_links("See [SAD](sad.md) and [spec](https://example.com/spec.md).")
+    assert "sad.md" not in text
+    assert text == "See SAD and [spec](https://example.com/spec.md)."
 
 
 def test_docs_ready_empty_is_false():

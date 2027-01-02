@@ -1,0 +1,14 @@
+{
+  "name": "knowledge-engine-web",
+  "private": true,
+  "description": "Static Worker that serves the Knowledge Engine Streamlit app through stlite.",
+  "scripts": {
+    "build": "python3 scripts/pack.py",
+    "dev": "npm run build && wrangler dev --port 8787",
+    "deploy": "npm run build && wrangler deploy",
+    "dry-run": "npm run build && wrangler deploy --dry-run --outdir dist"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}
