@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from engine.standards import is_gwt
+from engine.standards import is_gwt as criteria_is_gwt
 
 CONTRACT_STATUS = "settled-spec-1141"
 CONTRACT_SOURCE = "engine/contract.py"
@@ -128,10 +128,6 @@ class AnswerKey(StrictModel):
                 flag = row.get("supports")
                 return True if flag is True else False if flag is False else None
         return None
-
-
-def criteria_is_gwt(text: str) -> bool:
-    return is_gwt(text)
 
 
 def parse_answer_key(raw: dict) -> AnswerKey:

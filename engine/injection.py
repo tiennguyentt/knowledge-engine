@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 SOURCE_OPEN = "<<<SOURCE_DATA"
+SOURCE_OPEN_ESCAPED = "<<<SOURCE-DATA"
 SOURCE_CLOSE = "<<<END_SOURCE_DATA>>>"
 SOURCE_CLOSE_ESCAPED = "<<<END_SOURCE_DATA_ESCAPED>>>"
 
@@ -16,7 +17,7 @@ INSTRUCTION_MARKERS = (
 
 
 def escape_source_closer(text: str) -> str:
-    return (text or "").replace(SOURCE_CLOSE, SOURCE_CLOSE_ESCAPED)
+    return (text or "").replace(SOURCE_CLOSE, SOURCE_CLOSE_ESCAPED).replace(SOURCE_OPEN, SOURCE_OPEN_ESCAPED)
 
 
 def escape_source_name(name: str) -> str:

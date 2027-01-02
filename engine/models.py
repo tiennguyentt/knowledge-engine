@@ -13,12 +13,10 @@ class ModelConfigError(ValueError):
     pass
 
 
-def _as_paid_approval(value: object) -> bool:
-    return value is True
-
-
 def _check_provider(role: str, spec: dict, providers: dict) -> None:
-    provider = spec.get("provider") or "openrouter"
+    provider = spec.get("provider")
+    if not provider:
+        raise ModelConfigError(f"{role} provider is required")
     if provider not in KNOWN_PROVIDERS:
         raise ModelConfigError(f"{role} provider must be openrouter, gemini, or github-models")
     if providers and provider not in providers:
@@ -35,6 +33,8 @@ def _check_limits(limits: dict) -> None:
 
 def load_models(path: Path | None = None) -> dict:
     raw = json.loads((path or CONFIG_PATH).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ModelConfigError("config/models.json must be a JSON object")
     writer = raw.get("writer") or {}
     judge = raw.get("judge") or {}
     providers = raw.get("providers") or {}
@@ -44,10 +44,12 @@ def load_models(path: Path | None = None) -> dict:
         raise ModelConfigError("config/models.json must store writer and judge families")
     if str(writer["family"]).casefold() == str(judge["family"]).casefold():
         raise ModelConfigError("writer and judge must use different model families")
+    if writer["id"] == judge["id"]:
+        raise ModelConfigError("the same model id cannot use two families")
     _check_provider("writer", writer, providers)
     _check_provider("judge", judge, providers)
     if writer.get("tier") != "free" or judge.get("tier") != "free":
-        if not _as_paid_approval(raw.get("owner_paid_approval")):
+        if raw.get("owner_paid_approval") is not True:
             raise ModelConfigError("paid models need the owner's approval")
     _check_limits(dict(raw.get("limits") or {}))
     return raw
