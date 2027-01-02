@@ -24,6 +24,9 @@ from engine import compiler, drift, evals, handoff, ledger, sponsored, standards
 from engine.llm import DEFAULT_BASE_URL, REQUEST_TIMEOUT, SUGGESTED_MODELS, LLM
 from engine.chat import render_recorded_chat
 from engine.dashboard import render_dashboard
+from engine.evals_view import render_evals
+from engine.export_github import render_export
+from engine.model_card import render_model_card
 from engine.pipeline import DATA_DIR, list_runs, load_run, run_pipeline, save_run, signoff_allowed
 from engine.restate import render_restate_card
 from engine.schemas import DraftSpec
@@ -1624,6 +1627,9 @@ else:
                 render_recorded_chat(st, _run)
             elif ws == "Verify":
                 render_shipped_feature(_run)
+                render_evals(st, _run)
+                render_model_card(st, _run)
+                render_export(st, _run)
             else:
                 render_console(_run)
         else:
