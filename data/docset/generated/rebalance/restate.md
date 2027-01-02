@@ -18,3 +18,9 @@ The card stays Draft until Finalize.
 
 Open question for engineer
 
+## Decisions
+
+| ID | Decision | Rationale | Source |
+| --- | --- | --- | --- |
+| D1 | Operator approves every rebalance | Recorded policy | runbook-action-approval.md |
+

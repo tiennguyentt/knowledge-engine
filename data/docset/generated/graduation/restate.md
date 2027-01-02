@@ -18,3 +18,9 @@ The card stays Draft until Finalize.
 
 Open question for engineer
 
+## Decisions
+
+| ID | Decision | Rationale | Source |
+| --- | --- | --- | --- |
+| D1 | Sponsor approves automatic execution | Recorded policy | policy-automation-governance.md |
+
