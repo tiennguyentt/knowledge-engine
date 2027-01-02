@@ -160,8 +160,8 @@ def apply_amendments(spec: DraftSpec, amendments: AmendmentSet) -> DraftSpec:
             if req["id"] != am.requirement_id:
                 continue
             if am.before and am.before in req["statement"]:
-                whole = (req["statement"] or "").strip()
-                if req.get("source_claim_ids") and am.before.strip() == whole:
+                if req.get("source_claim_ids"):
+                    req["source_claim_ids"] = []
                     continue
                 req["statement"] = req["statement"].replace(am.before, am.after)
             else:

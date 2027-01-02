@@ -153,6 +153,19 @@ def _locator_tokens(locator: str) -> list[str]:
     return [token for token in tokens if token]
 
 
+def _section_number(text: str) -> str | None:
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    match = re.fullmatch(r"(?i)(?:section\s+)?(\d+(?:\.\d+)*)", raw)
+    if match:
+        return match.group(1)
+    match = re.search(r"(?i)\bsection\s+(\d+(?:\.\d+)*)\b", raw)
+    if match:
+        return match.group(1)
+    return None
+
+
 def _utterances(source_text: str) -> list[dict]:
     utterances: list[dict] = []
     current: dict | None = None
@@ -228,12 +241,28 @@ def quote_in_source(
         return False
     speaker_name = (speaker or "").strip()
     locator_tokens = _locator_tokens(locator)
+    line_match = re.search(r"\bline\s+(\d+)\b", locator or "", re.I)
+    if line_match:
+        span = quote_line_span(quote, source_text)
+        if span is None or span[0] != int(line_match.group(1)):
+            return False
+        if speaker_name:
+            lines = (source_text or "").splitlines()
+            window = "\n".join(lines[max(0, span[0] - 3) : span[1]])
+            if speaker_name not in window:
+                return False
+        return True
+    claimed_section = _section_number(locator)
     for utterance in _utterances(source_text):
         joined = " ".join(part for part in utterance["parts"] if part)
         if q not in _sentence_spans(joined):
             continue
         if speaker_name and speaker_name != utterance["speaker"] and speaker_name not in joined:
             continue
+        if claimed_section:
+            if _section_number(utterance["locator"]) != claimed_section:
+                continue
+            return True
         if locator_tokens:
             haystack = f"{utterance['locator']} {utterance['speaker']} {joined} {source_text or ''}"
             filename_like = "." in (locator or "") and not (locator or "").lower().startswith("section ")

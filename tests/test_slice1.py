@@ -46,6 +46,21 @@ def test_quote_matches_list_item_and_table_cell():
     assert quote_in_source("Photos a description the incident date", table)
 
 
+def test_quote_check_rejects_the_wrong_section():
+    run = load_bundled_run("northwind")
+    sources = load_sources(run)
+    policy = sources["runbook-enforcement-policy.md"]
+    transcript = sources["transcript-01-kickoff.md"]
+    whole = "A risk ops reviewer approves every suspension before it takes effect."
+    assert quote_in_source(whole, policy, speaker="", locator="Section 3.1") is True
+    assert quote_in_source("approves every suspension", policy, speaker="", locator="Section 3.1") is False
+    assert quote_in_source(whole, policy, speaker="", locator="Section 1.1") is False
+    assert quote_in_source(whole, policy, speaker="", locator="Section 9.9") is False
+    auto = "A case with a risk score of 0.88 or higher is suspended automatically by the agent. No human is in that path."
+    assert quote_in_source(auto, transcript, speaker="Product Lead", locator="Section 9.9") is False
+    assert quote_in_source(auto, transcript, speaker="Product Lead", locator="Product Lead") is True
+
+
 def test_wrapped_quote_cites_line_16_not_line_1():
     lines = [f"line {i}" for i in range(1, 16)]
     lines.append("The payout window starts here")
@@ -55,6 +70,8 @@ def test_wrapped_quote_cites_line_16_not_line_1():
     assert quote_line_span(quote, source)[0] == 16
     assert quote_cite_ok(quote, source, "16")
     assert not quote_cite_ok(quote, source, "1")
+    assert quote_in_source(quote, source, locator="line 16")
+    assert not quote_in_source(quote, source, locator="line 1")
 
 
 def test_invented_secondary_citation_is_flagged():
@@ -81,8 +98,8 @@ def test_invented_secondary_citation_is_flagged():
     assert any("invented" in (hit.get("message") or "").lower() or hit.get("kind") == "citation-support" for hit in hits)
 
 
-def test_offline_amendment_keeps_a_sourced_requirement():
-    spec = DraftSpec(
+def _sourced_spec(statement: str) -> DraftSpec:
+    return DraftSpec(
         feature_name="t",
         summary="s",
         out_of_scope=[],
@@ -90,19 +107,24 @@ def test_offline_amendment_keeps_a_sourced_requirement():
             Requirement(
                 id="R1",
                 title="FNOL",
-                statement="Customers file the loss in the app.",
+                statement=statement,
                 acceptance_criteria=["ac"],
                 source_claim_ids=["W1"],
             )
         ],
     )
-    amendments = AmendmentSet(
+
+
+def test_unsourced_amendment_does_not_replace_a_sourced_requirement():
+    original = "Customers file the loss in the app."
+    invented = "The agent invented a 7-day hold."
+    whole = AmendmentSet(
         amendments=[
             Amendment(
                 requirement_id="R1",
                 finding_ids=["F1"],
-                before="Customers file the loss in the app.",
-                after="The agent invented a 7-day hold.",
+                before=original,
+                after=invented,
                 rationale="offline",
             )
         ],
@@ -110,6 +132,24 @@ def test_offline_amendment_keeps_a_sourced_requirement():
         unresolved_human_decisions=[],
         summary="unsourced swap",
     )
-    out = apply_amendments(spec, amendments)
-    assert out.requirements[0].statement == "Customers file the loss in the app."
-    assert out.requirements[0].source_claim_ids == ["W1"]
+    out = apply_amendments(_sourced_spec(original), whole)
+    assert out.requirements[0].statement == original
+    assert invented not in out.requirements[0].statement
+    assert "W1" not in out.requirements[0].source_claim_ids
+    fragment = AmendmentSet(
+        amendments=[
+            Amendment(
+                requirement_id="R1",
+                finding_ids=["F1"],
+                before="Customers file the loss",
+                after=invented,
+                rationale="offline",
+            )
+        ],
+        new_requirements=[],
+        unresolved_human_decisions=[],
+        summary="unsourced fragment",
+    )
+    partial = apply_amendments(_sourced_spec(original), fragment)
+    assert invented not in partial.requirements[0].statement
+    assert "W1" not in partial.requirements[0].source_claim_ids
