@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import socket
+import re
 import subprocess
 import sys
 import time
@@ -162,21 +162,29 @@ def _assert_app_does_not_set_cookie_secret() -> None:
     assert "resolve_session_key" not in text
 
 
-def _free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
-
-
 SERVER_DEADLINE_SEC = 20.0
+REQUEST_TIMEOUT_SEC = 8.0
+_BOUND = re.compile(r"Uvicorn server started on 127\.0\.0\.1:(\d+)")
 
 
-def _wait_url(url: str, timeout: float) -> str:
-    deadline = time.time() + timeout
+def _wait_bound_port(log_path: Path, deadline: float) -> int:
+    last = "empty-log"
+    while time.time() < deadline:
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+        match = _BOUND.search(text)
+        if match:
+            return int(match.group(1))
+        if text:
+            last = text[-200:]
+        time.sleep(0.05)
+    raise TimeoutError(f"server did not bind: {last}")
+
+
+def _wait_url(url: str, deadline: float) -> str:
     last = ""
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(url, timeout=2) as resp:
+            with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT_SEC) as resp:
                 return resp.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
@@ -187,15 +195,14 @@ def _wait_url(url: str, timeout: float) -> str:
     raise TimeoutError(f"{url} not up: {last}")
 
 
-def _stop_server(proc: subprocess.Popen) -> str:
+def _stop_server(proc: subprocess.Popen) -> None:
     if proc.poll() is None:
         proc.terminate()
     try:
-        _out, err = proc.communicate(timeout=5)
+        proc.wait(timeout=5)
     except subprocess.TimeoutExpired:
         proc.kill()
-        _out, err = proc.communicate(timeout=5)
-    return (err or b"").decode("utf-8", "replace")
+        proc.wait(timeout=5)
 
 
 def _run_real_app(
@@ -209,7 +216,6 @@ def _run_real_app(
         st_dir = tmp_path / ".streamlit"
         st_dir.mkdir()
         (st_dir / "secrets.toml").write_text(secrets_toml)
-    port = _free_port()
     env = os.environ.copy()
     for key in ("STREAMLIT_SERVER_COOKIE_SECRET", "SESSION_KEY", "COOKIE_SECRET"):
         env.pop(key, None)
@@ -224,7 +230,7 @@ def _run_real_app(
         "run",
         str(APP_FILE),
         "--server.port",
-        str(port),
+        "0",
         "--server.headless",
         "true",
         "--server.address",
@@ -237,34 +243,34 @@ def _run_real_app(
     if secrets_toml is not None:
         cmd.extend(["--secrets.files", str(tmp_path / ".streamlit" / "secrets.toml")])
     deadline = time.time() + SERVER_DEADLINE_SEC
+    log_path = tmp_path / "server.err"
+    log_file = log_path.open("wb")
     proc = subprocess.Popen(
         cmd,
         cwd=str(REPO),
         env=env,
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
+        stderr=log_file,
     )
     failure: Exception | None = None
     result: dict | None = None
     try:
-        left = deadline - time.time()
-        if left <= 0:
-            raise TimeoutError("server test deadline")
-        _wait_url(f"http://127.0.0.1:{port}/_stcore/health", timeout=left)
+        port = _wait_bound_port(log_path, deadline)
+        _wait_url(f"http://127.0.0.1:{port}/_stcore/health", deadline)
         hash_file.unlink(missing_ok=True)
-        left = deadline - time.time()
-        if left <= 0:
-            raise TimeoutError("server test deadline")
         body = _wait_url(
             f"http://127.0.0.1:{port}/_stcore/script-health-check",
-            timeout=left,
+            deadline,
         )
         assert body.strip() == "ok"
         result = json.loads(hash_file.read_text())
     except Exception as exc:
         failure = exc
-    err = _stop_server(proc)
+    finally:
+        _stop_server(proc)
+        log_file.close()
     if failure is not None:
+        err = log_path.read_text(encoding="utf-8", errors="replace")
         detail = err[-4000:] or f"{type(failure).__name__}: {failure}"
         raise AssertionError(detail) from None
     assert result is not None
