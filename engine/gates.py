@@ -107,7 +107,14 @@ def gate_criteria_format(spec: dict) -> list[GateHit]:
                 req["id"],
                 f"{req['id']} statement uses a vague time word.",
             ))
-        for i, ac in enumerate(req.get("acceptance_criteria") or []):
+        criteria = req.get("acceptance_criteria") or []
+        if not criteria:
+            hits.append(GateHit(
+                "criteria-format",
+                req["id"],
+                f"{req['id']} has no acceptance criteria.",
+            ))
+        for i, ac in enumerate(criteria):
             if not GWT.search(ac or ""):
                 hits.append(GateHit(
                     "criteria-format",
@@ -154,13 +161,10 @@ def gate_numbers_agree(spec: dict) -> list[GateHit]:
         stmt_vals = numbers_in(req.get("statement") or "")
         stmt_nums = {n.split()[0] for n in stmt_vals}
         for ac in req.get("acceptance_criteria") or []:
-            if "currently" in ac.lower():
-                continue
             ac_vals = numbers_in(ac)
             ac_nums = {n.split()[0] for n in ac_vals}
             extra = {n for n in ac_nums if n not in stmt_nums}
-            extra = {n for n in extra if n not in {"1"}}
-            if extra and any(tok in ac.lower() for tok in ("day", "hour", "minute", "vnd", "%")):
+            if extra and any(tok in ac.lower() for tok in ("day", "hour", "minute", "second", "month", "vnd", "%", "dollar", "euro")):
                 hits.append(GateHit(
                     "numbers-agree",
                     req["id"],
