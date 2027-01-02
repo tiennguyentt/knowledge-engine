@@ -8,7 +8,7 @@ UI checks run at 1440 px and 390 px. Prefer a pytest or script check. A screensh
 
 ## Size rule
 
-`scripts/check_pr_size.py` fails when a PR changes more than 400 lines of code against its base. `config/size-exempt-prefixes.txt` lists fixture path prefixes. Files under those prefixes that are not code (not `.py`, `.js`, `.ts`, `.tsx`, `.mjs`, `.cjs`) are exempt. Code files are never exempt. One existing oversized module may exceed 400 lines by itself; remaining code in that PR still has to stay under 400.
+`scripts/check_pr_size.py` fails when a PR changes more than 400 lines of code against its base. Fixture types `.json`, `.md`, `.txt`, `.yaml`, and images under prefixes in `config/size-exempt-prefixes.txt` are exempt. Suffix checks are lowercase. `.sh` and `.sql` are code. Code is never prefix-exempt. `config/size-legacy-allowlist.txt` lists imported v2 files as path plus reason. New files are never listed.
 
 ## Closed unit rule
 
@@ -23,22 +23,21 @@ Product eval fixtures named `answer-key.json` come from the v2 prototype bundle 
 Each item is one GitHub pull request in this stack. Base is PR 37.
 
 1. This plan, the size check, and the engine import check.
-2. Data fixtures, provenance, and the moved doc checker.
-3. `list_runs` skips junk files so the landing page still loads.
-4. Contract, models, injection, and llm default.
-5. Eval split, held-out loader, stage model, and review panel.
-6. Writer schema, prompt hash, pipeline guards, and stages routed through `delimit_source`.
-7. Slice1 sample loader and the recorded `data/runs` files it lists.
-8. Quality gates.
-9. Provider adapters.
-10. Eval runner.
-11. Trust helpers.
-12. Document checks.
-13. Docs helpers and the restate card.
-14. Dashboard helpers.
-15. Story, stories, and chat helpers.
-16. Export bundle, evals view, and model card.
-17. README rewrite and UI screenshots at 1440 px and 390 px.
+2. Data fixtures, provenance, the moved doc checker, and `list_runs` junk skip.
+3. Contract, models, injection, and llm default.
+4. Eval split, held-out loader, stage model, and review panel.
+5. Writer schema, prompt hash, pipeline guards, and stages routed through `delimit_source`.
+6. Slice1 sample loader and the recorded `data/runs` files it lists.
+7. Quality gates.
+8. Provider adapters.
+9. Eval runner.
+10. Trust helpers.
+11. Document checks.
+12. Docs helpers and the restate card.
+13. Dashboard helpers.
+14. Story, stories, and chat helpers.
+15. Export bundle, evals view, and model card.
+16. README rewrite and UI screenshots at 1440 px and 390 px.
 
 App wiring for export, evals, the model card, the sign-off guard, the writer schema, stories, and chat lands in the pull request that adds that module.
 
@@ -46,7 +45,7 @@ App wiring for export, evals, the model card, the sign-off guard, the writer sch
 
 Depends on: PR 37.
 
-Files: `PLAN.md`, `scripts/check_pr_size.py`, `scripts/check_engine_imports.py`, `config/size-exempt-prefixes.txt`, `tests/test_pr_size.py`, `.github/workflows/ci.yml`.
+Files: `PLAN.md`, `scripts/check_pr_size.py`, `scripts/check_engine_imports.py`, `config/size-exempt-prefixes.txt`, `config/size-legacy-allowlist.txt`, `tests/test_pr_size.py`, `.github/workflows/ci.yml`.
 
 Done when: `pytest tests/test_pr_size.py tests/test_session_key.py -q` passes, `python scripts/check_engine_imports.py` imports every `engine/*.py` file, and a code file is never size-exempt.
 
@@ -56,27 +55,19 @@ Depends on: PR38.
 
 Fixtures under `data/` are size-exempt when they are not code. Product `answer-key.json` files come from the v2 bundle packs. `data/evals/andigi-answer-key.json` is the insurance eval key (`run_path`, expected requirements). The three pack keys under `data/northwind{,-rebalance,-graduation}/` are planted-defect keys from the same bundle. Exact copies under `data/docset/` are removed.
 
-Move `check_docs.py` to `scripts/` and `test_check_docs.py` to `tests/` so CI runs them. Remove exact duplicate source files. Keep one copy per pack. Add `data/PROVENANCE.md`. Parse every remaining fixture. Check every `data/evals/index.json` path.
+Move `check_docs.py` to `scripts/` and `test_check_docs.py` to `tests/` so CI runs them. Remove exact duplicate source files. Keep one copy per pack. Add `data/PROVENANCE.md`. Parse every remaining fixture, including `*.yaml` templates. `PACK_DIRS` maps payments and operations to their own dirs. Check every `data/evals/index.json` path.
 
-Recorded run files from the v2 bundle land here, including `northwind-*.json`, `support-*.json`, `operations-*.json`, and `payments-*.json`. `list_runs` must skip files that lack `stages.grade_round1` so the v1 landing screen still loads.
+Recorded run files from the v2 bundle land here, including `northwind-*.json`, `support-*.json`, `operations-*.json`, and `payments-*.json`. `list_runs` skips files that lack `stages.grade_round1`, non-UTF-8 files, `*.json` directories, and unreadable files.
 
 Generated docs stay Draft until Finalize. Each pack has Restate card, PRD, SAD, HLD, and LLD fixtures. Status in those files is Draft.
 
-Done when: `pytest tests/test_fixtures.py tests/test_check_docs.py -q` parses every fixture and every index path, and v1 AppTest still passes.
-
-## PR54. Landing list_runs
-
-Depends on: PR40.
-
-`list_runs` skips non-UTF-8 files, directories named `*.json`, and unreadable files. The landing page still loads. Tests fail if that filter is removed.
-
-Done when: `pytest tests/test_list_runs.py -q` still passes with a latin-1 file, a `*.json` directory, and an unreadable file in `data/runs`.
+Done when: `pytest tests/test_fixtures.py tests/test_check_docs.py tests/test_list_runs.py -q` parses every fixture and every index path, and v1 AppTest still passes.
 
 ## PR41. Contract, models, injection, llm
 
-Depends on: PR54.
+Depends on: PR40.
 
-Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name that contains the closer. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. The v2 bundle has no spec-page upload, so this stack does not cite that path.
+Strict pydantic models. The string `"false"` is not True. Reject a numeric `case_id`, a missing pack, a `run_path` that leaves the repo, and unknown fields. Writer and judge families compare case-insensitively. `"false"` is not paid approval. Negative limits fail. Escape a source name or body that contains the closer or `<<<SOURCE_DATA`. A list `models.json` raises `ModelConfigError`. The same model id cannot carry two family strings. Provider is required. `engine.llm` imports when `config/models.json` is missing. `config/vague_words.json` lands here. `clarify_question_precision` is in `DIMENSIONS` and `PASS_BARS`. Given, When, Then uses `engine.standards.is_gwt`. The v2 bundle has no spec-page upload, so this stack does not cite that path.
 
 Done when: `pytest tests/test_contract.py tests/test_models.py tests/test_injection.py -q` fails on those invalid inputs.
 
@@ -84,7 +75,7 @@ Done when: `pytest tests/test_contract.py tests/test_models.py tests/test_inject
 
 Depends on: PR41.
 
-`judge_detection` errors when `false_ready` is missing. Cover eval split, held-out, stage model, and review panel. Include `tests/test_slice0.py` for the spec state walk.
+`judge_detection` errors when `false_ready` is missing. Held-out `case_id` paths stay inside the held-out dir. Cover eval split, held-out, stage model, and review panel. Include `tests/test_slice0.py` for the spec state walk.
 
 Done when: a broken `judge_detection` that treats missing `false_ready` as 0 fails a test.
 
@@ -116,7 +107,7 @@ Done when: `pytest tests/test_gates.py -q` fails if `run_gates` returns nothing.
 
 Depends on: PR45.
 
-Classify billing stops by HTTP status and error fields, not the word billing in an HTTP 200 body. `null` or a list body raises `ProviderError`. `chat` is an alias of `complete`.
+Classify billing stops by HTTP status and error fields, not the word billing in an HTTP 200 body. `null` or a list body raises `ProviderError`. `chat` is an alias of `complete`. The opener does not follow redirects. URLs must be https. `_load_dotenv` has one implementation and closes its handle. Requests use limits from `config/models.json`.
 
 Done when: `pytest tests/test_providers.py -q` fails if the 429 or missing-key guards are bypassed.
 
@@ -140,7 +131,7 @@ Done when: `pytest tests/test_trust.py -q` fails if `gate_score` is forced to pa
 
 Depends on: PR48.
 
-Reject blank and duplicate decision IDs. Accept a Draft decision marked "Open question for engineer" with no quote, and still check any quote on that line. A missing pack dir or doc key raises a clear error. Check the restate card.
+Keep one implementation in `engine/doc_checks.py`. `scripts/check_docs.py` is a thin CLI. `source_text` stays inside the pack dir. Reject blank and duplicate decision IDs. Accept a Draft decision marked "Open question for engineer" with no quote, and still check any quote on that line. A missing pack dir or doc key raises a clear error. Check the restate card.
 
 Done when: `pytest tests/test_doc_checks.py -q` fails on blank or duplicate decision IDs.
 
@@ -148,7 +139,7 @@ Done when: `pytest tests/test_doc_checks.py -q` fails on blank or duplicate deci
 
 Depends on: PR49.
 
-Wire `engine.docs` and `engine.restate` into the app. Show the restate card. `write_docs` waits for a confirm step. `write_docs` must load northwind, rebalance, graduation, and support without a KeyError. `decision_rows` parses ID, Decision, Rationale, and Source, and never returns a blank ID or a blank source. `check_sample_docs({})` does not load recorded docs and report 0 failures. `docs_ready([])` is false.
+Wire `engine.docs` and `engine.restate` into the app. Show the restate card. Validate `sample_id` against `PACKS` and `file_name` against the pack dir. `write_docs` waits for a confirm step. `write_docs` must load northwind, rebalance, graduation, and support without a KeyError. `decision_rows` parses ID, Decision, Rationale, and Source, and never returns a blank ID or a blank source. `check_sample_docs({})` does not load recorded docs and report 0 failures. `docs_ready([])` is false.
 
 Done when: `pytest tests/test_restate_card.py tests/test_docs.py -q` fails if those modules are removed or if `write_docs` skips confirm.
 
@@ -170,7 +161,7 @@ Done when: `pytest tests/test_chat_screen.py tests/test_ai_fix_gate.py -q` rejec
 
 Depends on: PR52.
 
-Block the export zip until approval. Include the restate card, deferred questions, and reviewer answers. Evals view does not crash on missing run files. A failing gate reads Fail, not "Below bar". A missing writer family does not count as independent.
+Gate the export download on `signoff_allowed` and approval. Sanitize task ids before writing `tasks/{id}.md`. Include the restate card, deferred questions, and reviewer answers. Evals view does not crash on missing run files. A failing gate reads Fail, not "Below bar". A missing writer family does not count as independent.
 
 Done when: `pytest tests/test_export_bundle.py tests/test_evals_screen.py -q` fails if export returns empty bytes before approval.
 
