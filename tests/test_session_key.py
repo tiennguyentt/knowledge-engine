@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -167,17 +168,34 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-def _wait_url(url: str, timeout: float = 45) -> str:
+SERVER_DEADLINE_SEC = 20.0
+
+
+def _wait_url(url: str, timeout: float) -> str:
     deadline = time.time() + timeout
     last = ""
     while time.time() < deadline:
         try:
             with urllib.request.urlopen(url, timeout=2) as resp:
                 return resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")
+            raise AssertionError(f"{url} HTTP {exc.code}: {body.strip()}") from None
         except Exception as exc:
             last = type(exc).__name__
             time.sleep(0.2)
     raise TimeoutError(f"{url} not up: {last}")
+
+
+def _stop_server(proc: subprocess.Popen) -> str:
+    if proc.poll() is None:
+        proc.terminate()
+    try:
+        _out, err = proc.communicate(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        _out, err = proc.communicate(timeout=5)
+    return (err or b"").decode("utf-8", "replace")
 
 
 def _run_real_app(
@@ -218,6 +236,7 @@ def _run_real_app(
     ]
     if secrets_toml is not None:
         cmd.extend(["--secrets.files", str(tmp_path / ".streamlit" / "secrets.toml")])
+    deadline = time.time() + SERVER_DEADLINE_SEC
     proc = subprocess.Popen(
         cmd,
         cwd=str(REPO),
@@ -225,21 +244,31 @@ def _run_real_app(
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
     )
+    failure: Exception | None = None
+    result: dict | None = None
     try:
-        _wait_url(f"http://127.0.0.1:{port}/_stcore/health")
+        left = deadline - time.time()
+        if left <= 0:
+            raise TimeoutError("server test deadline")
+        _wait_url(f"http://127.0.0.1:{port}/_stcore/health", timeout=left)
         hash_file.unlink(missing_ok=True)
-        body = _wait_url(f"http://127.0.0.1:{port}/_stcore/script-health-check")
+        left = deadline - time.time()
+        if left <= 0:
+            raise TimeoutError("server test deadline")
+        body = _wait_url(
+            f"http://127.0.0.1:{port}/_stcore/script-health-check",
+            timeout=left,
+        )
         assert body.strip() == "ok"
-        return json.loads(hash_file.read_text())
-    except Exception:
-        err = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
-        raise AssertionError(err[-4000:]) from None
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        result = json.loads(hash_file.read_text())
+    except Exception as exc:
+        failure = exc
+    err = _stop_server(proc)
+    if failure is not None:
+        detail = err[-4000:] or f"{type(failure).__name__}: {failure}"
+        raise AssertionError(detail) from None
+    assert result is not None
+    return result
 
 
 def test_streamlit_uses_env_cookie_secret(tmp_path):
@@ -275,5 +304,19 @@ def test_streamlit_uses_auth_cookie_secret(tmp_path):
     assert probe["used"] == _sha(configured)
     assert probe["used"] != _sha(trap)
     assert probe["used"] != _sha(top)
+    assert probe["has_env_cookie"] is False
+    _assert_app_does_not_set_cookie_secret()
+
+
+def test_streamlit_ignores_session_key_and_top_level_cookie_secret(tmp_path):
+    trap_session = "test-session-key-must-not-sign"
+    trap_top = "test-top-level-must-not-sign"
+    probe = _run_real_app(
+        tmp_path,
+        {"SESSION_KEY": trap_session},
+        f'cookie_secret = "{trap_top}"\n',
+    )
+    assert probe["used"] != _sha(trap_session)
+    assert probe["used"] != _sha(trap_top)
     assert probe["has_env_cookie"] is False
     _assert_app_does_not_set_cookie_secret()
