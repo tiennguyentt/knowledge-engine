@@ -26,7 +26,6 @@ def test_two_oversized_modules_fail():
     with pytest.raises(ValueError, match="more than one oversized module"):
         limited_total([(401, "engine/a.py"), (401, "engine/b.py")])
 
-
 def test_ci_checkout_fetches_history_so_base_sha_exists():
     text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "fetch-depth: 0" in text
@@ -34,9 +33,7 @@ def test_ci_checkout_fetches_history_so_base_sha_exists():
 
 def test_plan_does_not_cite_missing_spec_page():
     text = Path("PLAN.md").read_text(encoding="utf-8")
-    assert "uploads/spec-page-1141.tsx.txt" not in text
-    assert "c09eb78c" in text
-    assert "22e7cf4f" not in text
+    assert "uploads/spec-page-1141.tsx.txt" not in text and "c09eb78c" in text and "22e7cf4f" not in text
 
 
 def test_missing_base_sha_exits_instead_of_git_crash(monkeypatch):
