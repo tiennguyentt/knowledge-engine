@@ -1,0 +1,59 @@
+"""Eval runner scores recorded cases and does not import story at module load."""
+
+from __future__ import annotations
+
+import importlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from engine.eval_runner import load_case, score_case, score_citation
+from engine.slice1 import load_bundled_run
+
+
+def test_import_does_not_require_story():
+    assert importlib.import_module("engine.eval_runner")
+    assert "engine.story" not in sys.modules
+
+
+def test_score_case_is_not_a_stub():
+    report = score_case("insurance-recorded")
+    assert report["dimensions"]
+    assert "citation_support_precision" in report["dimensions"]
+
+
+def test_invented_secondary_citation_scores_zero():
+    case = load_case("insurance-recorded")
+    run = load_bundled_run("insurance")
+    spec = {
+        "requirements": [
+            {
+                "id": "R1",
+                "title": "FNOL",
+                "statement": "Customers file the loss in the app.",
+                "acceptance_criteria": ["Given a loss, when filed, then stored."],
+                "source_claim_ids": ["W1"],
+                "citations": [
+                    {
+                        "claim_id": "W-FAKE",
+                        "source_file": "policy-claims-handling.md",
+                        "quote": "Invented secondary quote that is not in any source.",
+                    }
+                ],
+            }
+        ]
+    }
+    result = score_citation(case, run, spec)
+    assert result["score"] == 0.0
+
+
+def test_cli_gated_exits_clean():
+    proc = subprocess.run(
+        [sys.executable, "-m", "engine.eval_runner", "--approval", "gated"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    json.loads(proc.stdout)
