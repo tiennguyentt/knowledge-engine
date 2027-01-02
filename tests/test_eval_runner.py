@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from engine.eval_runner import load_case, score_case, score_citation
+from engine.eval_runner import load_case, score_case, score_citation, score_testability
 from engine.slice1 import load_bundled_run
 
 
@@ -46,6 +46,45 @@ def test_invented_secondary_citation_scores_zero():
     }
     result = score_citation(case, run, spec)
     assert result["score"] == 0.0
+
+
+def test_clean_acceptance_criteria_pass_when_the_statement_is_vague():
+    spec = {
+        "requirements": [
+            {
+                "id": "R2",
+                "statement": "Claims under 5,000,000 VND are auto-approved quickly.",
+                "acceptance_criteria": [
+                    "Given a claim under 5,000,000 VND with triage score above the threshold and no fraud flag, when triage completes, then the claim is approved without human review.",
+                    "Given a lapsed policy, when the customer attempts FNOL, then submission is rejected with the lapse reason.",
+                ],
+                "source_claim_ids": ["W1"],
+            }
+        ]
+    }
+    result = score_testability(spec)
+    assert result["total"] == 2
+    assert result["good"] == 2
+
+
+def test_vague_or_unformatted_criteria_still_fail_testability():
+    spec = {
+        "requirements": [
+            {
+                "id": "R1",
+                "statement": "The refund is paid.",
+                "acceptance_criteria": [
+                    "Given a completed refund, when payout runs, then the money returns to the original payment method.",
+                    "The refund is processed quickly.",
+                    "Given a case, when it is handled, then the outcome is fine.",
+                ],
+                "source_claim_ids": ["W1"],
+            }
+        ]
+    }
+    result = score_testability(spec)
+    assert result["total"] == 3
+    assert result["good"] == 1
 
 
 def test_cli_gated_exits_clean():

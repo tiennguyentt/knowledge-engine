@@ -14,7 +14,7 @@ from engine.contract import (
     MIN_CASES_WHOLE_PRODUCT,
     parse_answer_key,
 )
-from engine.gates import gate_criteria_format, gate_numbers_agree, load_vague_words, run_gates
+from engine.gates import GWT, VAGUE, gate_numbers_agree, load_vague_words, run_gates
 from engine.eval_split import defect_key, judge_detection, load_eval_split
 from engine.held_out import load_held_out
 from engine.prompt_hash import check_manifest
@@ -265,12 +265,10 @@ def observable_then(criterion: str) -> bool:
 def score_testability(spec: dict) -> dict:
     total = 0
     good = 0
-    format_hits = {(h.requirement_id, h.message) for h in gate_criteria_format(spec)}
     for req in spec.get("requirements") or []:
         for ac in req.get("acceptance_criteria") or []:
             total += 1
-            bad = any(req["id"] == rid for rid, _ in format_hits)
-            if not bad and observable_then(ac):
+            if GWT.search(ac or "") and not VAGUE.search(ac or "") and observable_then(ac):
                 good += 1
     score = round(good / total, 3) if total else 0.0
     return {"score": score, "good": good, "total": total}
