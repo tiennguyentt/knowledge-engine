@@ -6,13 +6,15 @@ import hashlib
 import json
 from pathlib import Path
 
+from scripts.check_docs import parse_yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 PACK_DIRS = {
     "insurance": DATA / "andigi",
     "support": DATA / "support",
-    "payments": DATA / "andigi",
-    "operations": DATA / "andigi",
+    "payments": DATA / "payments",
+    "operations": DATA / "operations",
     "northwind-ops": DATA / "northwind",
     "northwind-ops-rebalance": DATA / "northwind-rebalance",
     "northwind-ops-graduation": DATA / "northwind-graduation",
@@ -24,6 +26,21 @@ def test_every_json_fixture_parses():
     assert files
     for path in files:
         json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_every_yaml_template_parses():
+    files = sorted(DATA.rglob("*.yaml"))
+    assert files
+    for path in files:
+        data = parse_yaml(path)
+        assert isinstance(data, dict) and data.get("doc"), path.name
+
+
+def test_payments_and_operations_use_own_dirs():
+    assert (PACK_DIRS["payments"] / "policy-payments.md").is_file()
+    assert (PACK_DIRS["operations"] / "policy-dispatch.md").is_file()
+    assert PACK_DIRS["payments"] != PACK_DIRS["insurance"]
+    assert PACK_DIRS["operations"] != PACK_DIRS["insurance"]
 
 
 def test_eval_index_references_exist():
