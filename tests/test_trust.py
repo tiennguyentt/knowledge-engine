@@ -24,3 +24,5 @@ def test_pipeline_steps_do_not_mark_approval_while_blocked():
     steps = {row["id"]: row for row in pipeline_steps(run, spec, approved=True)}
     assert steps["approval"]["result"] != "Approved"
     assert steps["approval"]["state"] != "Approved"
+    assert steps["checks"]["state"] != "Checks passed"
+    assert steps["checks"]["result"] != "Pass"

@@ -387,6 +387,7 @@ def pipeline_steps(run: dict, spec: dict, approved: bool, answers: dict | None =
     sources = sample_sources(run)
     requirements = spec.get("requirements") or []
     failed = failed_check_count(run, spec)
+    score = gate_score(run, spec)
     questions = open_questions(run, spec)
     from engine.slice1 import question_status
 
@@ -395,7 +396,7 @@ def pipeline_steps(run: dict, spec: dict, approved: bool, answers: dict | None =
         for question in questions
         if question_status(question, answers, deferred) != "answered"
     ]
-    checks_blocked = failed > 0
+    checks_blocked = failed > 0 or not score["passed"]
     questions_open = bool(unanswered)
 
     def kind(done: bool, blocked: bool, later: bool) -> str:
@@ -409,7 +410,12 @@ def pipeline_steps(run: dict, spec: dict, approved: bool, answers: dict | None =
 
     checks_later = False
     questions_later = checks_blocked
-    approval_later = checks_blocked or questions_open
+    critical = any(
+        (finding.get("priority") or "") == "P0"
+        for finding in ((run.get("stages") or {}).get("grade_round2") or {}).get("findings") or []
+    )
+    unconfirmed = any("[needs-" in (req.get("statement") or "") for req in requirements)
+    approval_later = checks_blocked or questions_open or critical or unconfirmed
     approval_done = bool(approved) and not approval_later
     return [
         {
