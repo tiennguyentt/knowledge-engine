@@ -9,6 +9,7 @@ from engine.slice1 import (
     check_citations,
     load_bundled_run,
     load_sources,
+    normalize_ws,
     quote_cite_ok,
     quote_in_source,
     quote_line_span,
@@ -30,6 +31,19 @@ def test_whitespace_normalized_quote_matches():
     source = "Customers file the loss in the app.\nPhotos, a description, the incident date."
     quote = "Customers file the loss in the app.  Photos, a description, the incident date."
     assert quote_in_source(quote, source)
+
+
+def test_quote_matches_list_item_and_table_cell():
+    assert normalize_ws("- Customers file the loss in the app.") == "Customers file the loss in the app."
+    assert normalize_ws("* Photos, a description, the incident date.") == "Photos, a description, the incident date."
+    assert normalize_ws("1. Keep the 48-hour policy.") == "Keep the 48-hour policy."
+    assert normalize_ws("| Photos | a description | the incident date |") == "Photos a description the incident date"
+    listed = "- Customers file the loss in the app.\n* Photos, a description, the incident date.\n1. Keep the 48-hour policy."
+    assert quote_in_source("Customers file the loss in the app.", listed)
+    assert quote_in_source("Photos, a description, the incident date.", listed)
+    assert quote_in_source("Keep the 48-hour policy.", listed)
+    table = "| Photos | a description | the incident date |"
+    assert quote_in_source("Photos a description the incident date", table)
 
 
 def test_wrapped_quote_cites_line_16_not_line_1():

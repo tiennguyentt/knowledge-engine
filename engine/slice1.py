@@ -47,7 +47,9 @@ STOPWORDS = {
 def normalize_ws(text: str) -> str:
     cleaned = []
     for line in (text or "").splitlines():
-        cleaned.append(re.sub(r"^\s{0,3}(?:>\s?|#+\s?)", "", line))
+        line = re.sub(r"^\s{0,3}(?:>\s?|#+\s?|[-*]\s+|\d+\.\s+)", "", line)
+        line = line.replace("|", " ")
+        cleaned.append(line)
     return re.sub(r"\s+", " ", " ".join(cleaned)).strip()
 
 
