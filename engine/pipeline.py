@@ -52,12 +52,16 @@ def list_runs() -> list[Path]:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     runs: list[Path] = []
     for path in sorted(RUNS_DIR.glob("*.json"), reverse=True):
+        if not path.is_file():
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
             continue
         stages = data.get("stages") or {}
-        if "grade_round1" in stages:
+        if isinstance(stages, dict) and "grade_round1" in stages:
             runs.append(path)
     return runs
 
