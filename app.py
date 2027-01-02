@@ -1163,6 +1163,12 @@ def render_console(run: dict) -> None:
             )
             approvals.append(st.checkbox(f"Approve {rule.id}", value=True, key=f"appr_{rule.id}"))
         if st.button(":material/stylus_note: Approve baseline & create handoff", type="primary"):
+            if any("defer" in (r.get("choice") or "").lower() for r in draft["rulings"]):
+                st.error("Sign-off is blocked until every decision is ruled, not deferred.")
+                return
+            if any((r.get("action") or "").lower() in {"defer", "reject"} for r in draft["reviews"]):
+                st.error("Sign-off is blocked until every amendment is accepted.")
+                return
             approved = [r for r, ok in zip(proposed, approvals) if ok]
             ledger.commit_rules(approved)
             signoff = {

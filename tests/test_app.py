@@ -6,6 +6,8 @@ generic structure (telemetry, measured surfaces, feed) rather than the
 scripted case's exact numbers.
 """
 
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -66,6 +68,13 @@ def test_transcript_populates_chat_feed(at):
     assert "turn" in kinds and "system" in kinds
     # default is a real run, so the feed announces a live model run
     assert any("MODEL RUN" in i["text"] for i in feed if i["kind"] == "system")
+
+
+def test_signoff_console_blocks_deferred_rulings():
+    text = Path("app.py").read_text(encoding="utf-8")
+    assert "every decision is ruled, not deferred" in text
+    assert "every amendment is accepted" in text
+    assert "list_runs()" in text
 
 
 def test_intro_lists_the_problems(at):

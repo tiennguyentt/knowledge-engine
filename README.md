@@ -16,7 +16,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 streamlit run app.py
 ```
 
-The first screen needs no API key. It opens a recorded sample. The case picker also opens zone rebalance, automation graduation, insurance, and support.
+The first screen needs no API key. It opens a recorded sample from `list_runs()`. The case picker lists every recorded run in `data/runs/` that has `stages.grade_round1`, including insurance, support, zone rebalance, and automation graduation when those files exist.
 
 Workspaces are Overview, Debate, Verify, and Sign-off.
 
