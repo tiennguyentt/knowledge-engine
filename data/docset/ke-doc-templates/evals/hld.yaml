@@ -1,0 +1,69 @@
+doc: hld
+parent: sad.md
+status_values:
+  - Draft
+  - Ready for review
+  - Approved
+  - Rejected
+header_fields:
+  - Document status
+  - Version
+  - Parent document
+change_history_columns:
+  - Date
+  - Version
+  - Change
+  - Author
+decision_columns:
+  - ID
+  - Decision
+  - Options considered
+  - Chosen option
+  - Why
+  - Who decides
+  - Source quote
+  - Status
+decision_status_values:
+  - proposed
+  - approved
+citation_rule: Every statement is quoted from a source file, or marked Open question for engineer.
+ready_for_review_rule: A doc cannot reach Ready for review until its checks pass.
+approval_rule: An unresolved decision blocks approval of that doc and of its child docs.
+required_sections:
+  - "## Document header"
+  - "## Change history"
+  - "## Decisions"
+  - "## I. General"
+  - "### 1.1 Objectives"
+  - "### 1.2 Scopes"
+  - "#### 1.2.1 In scope"
+  - "#### 1.2.2 Out of scope"
+  - "### 1.3 Expected scale and SLA"
+  - "## II. Tech stack and dependencies"
+  - "### 2.1 Tech stack"
+  - "### 2.2 Dependencies"
+  - "## III. Component architecture"
+  - "### 3.1 Internal service decomposition"
+  - "### 3.2 Component descriptions"
+  - "### 3.3 Key technical decisions"
+  - "## IV. Integration and communication"
+  - "### 4.1 Integration and communication patterns"
+  - "### 4.2 API overview"
+  - "### 4.3 Configuration and feature flags"
+  - "## V. Data and data flow architecture"
+  - "### 5.1 Logical and physical data model"
+  - "### 5.2 High-level data flow"
+  - "### 5.3 Scheduled jobs overview"
+  - "## VI. Deployment requirements"
+  - "### 6.1 Resource sizing and autoscaling"
+  - "### 6.2 CI/CD strategy"
+  - "## VII. NFR implementation strategy"
+  - "### 7.1 Security design"
+  - "### 7.2 Performance and reliability"
+  - "### 7.3 Observability implementation"
+  - "## VIII. Risks, assumptions and mitigations"
+  - "### 8.1 Application risks"
+  - "### 8.2 Technical assumptions"
+  - "### 8.3 Mitigation strategies"
+specific_checks:
+  - each_component_maps_to_sad_element

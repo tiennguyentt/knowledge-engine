@@ -1,0 +1,27 @@
+{
+  "packs": [
+    "insurance",
+    "support",
+    "payments",
+    "operations",
+    "northwind-ops",
+    "northwind-ops-rebalance",
+    "northwind-ops-graduation"
+  ],
+  "cases": [
+    "insurance-draft",
+    "insurance-recorded",
+    "support-draft",
+    "support-corrected",
+    "payments-draft",
+    "payments-corrected",
+    "operations-draft",
+    "operations-corrected",
+    "northwind-draft",
+    "northwind-corrected",
+    "northwind-rebalance-draft",
+    "northwind-rebalance-corrected",
+    "northwind-graduation-draft",
+    "northwind-graduation-corrected"
+  ]
+}

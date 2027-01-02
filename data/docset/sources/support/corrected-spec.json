@@ -1,0 +1,42 @@
+{
+  "feature_name": "Help centre tickets",
+  "summary": "Customers open tickets. Urgent tickets go to a human. First reply follows the support policy.",
+  "out_of_scope": [
+    "Phone support"
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "Ticket intake",
+      "statement": "The help centre lets a customer open a ticket with a subject and a description.",
+      "acceptance_criteria": [
+        "Given a signed-in customer, when they submit a subject and a description, then a ticket id is shown."
+      ],
+      "source_claim_ids": [
+        "W1"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Urgent ticket routing",
+      "statement": "A ticket with the word urgent goes to a human agent within 15 minutes.",
+      "acceptance_criteria": [
+        "Given a ticket whose subject or description contains urgent, when it is created, then a human agent is assigned within 15 minutes."
+      ],
+      "source_claim_ids": [
+        "W2"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "First reply time",
+      "statement": "Every new ticket receives a first reply within 4 hours.",
+      "acceptance_criteria": [
+        "Given a new ticket, when 4 hours pass, then a first reply has been sent."
+      ],
+      "source_claim_ids": [
+        "W3"
+      ]
+    }
+  ]
+}

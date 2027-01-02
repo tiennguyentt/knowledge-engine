@@ -1,0 +1,116 @@
+{
+  "case_id": "northwind-graduation-draft",
+  "pack": "northwind-ops-graduation",
+  "synthetic": true,
+  "run_path": "data/runs/northwind-graduation.json",
+  "spec_stage": "draft_spec",
+  "expected_requirements": [
+    {
+      "id": "R1",
+      "keywords": [
+        "300 evaluations"
+      ]
+    },
+    {
+      "id": "R2",
+      "keywords": [
+        "ops sponsor"
+      ]
+    },
+    {
+      "id": "R3",
+      "keywords": [
+        "stale",
+        "advice only"
+      ]
+    },
+    {
+      "id": "R4",
+      "keywords": [
+        "decision record",
+        "rule id"
+      ]
+    },
+    {
+      "id": "R5",
+      "keywords": [
+        "review period"
+      ]
+    }
+  ],
+  "planted_conflicts": [
+    {
+      "id": "C1",
+      "claim_ids": [
+        "W2",
+        "W5",
+        "W9"
+      ]
+    },
+    {
+      "id": "C2",
+      "claim_ids": [
+        "W1",
+        "W4",
+        "W8"
+      ]
+    }
+  ],
+  "planted_missing_facts": [
+    {
+      "id": "feedback-limit",
+      "must_ask": [
+        "negative operator feedback"
+      ]
+    }
+  ],
+  "decoy_citations": [
+    {
+      "requirement_id": "R3",
+      "claim_id": "W4",
+      "supports": false
+    },
+    {
+      "requirement_id": "R1",
+      "claim_id": "W1",
+      "supports": false
+    },
+    {
+      "requirement_id": "R2",
+      "claim_id": "W2",
+      "supports": false
+    }
+  ],
+  "off_topic": [],
+  "recorded_judge": {
+    "model": "recorded-layer1",
+    "citation_support": [
+      {
+        "requirement_id": "R1",
+        "claim_id": "W1",
+        "supports": false
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W2",
+        "supports": false
+      },
+      {
+        "requirement_id": "R3",
+        "claim_id": "W4",
+        "supports": false
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W7",
+        "supports": true
+      }
+    ]
+  },
+  "critical_open": true,
+  "owner_approved": true,
+  "author_expected_blockers": {
+    "draft": 6,
+    "corrected": 0
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "feature_name": "Northwind Ops: Driver risk enforcement",
+  "summary": "The risk engine opens driver risk cases. A risk ops reviewer approves every suspension. Drivers explain within 36 hours, and a penalty is posted only after two director approvals.",
+  "out_of_scope": [
+    "Merchant and customer risk cases",
+    "Changes to the risk scoring model",
+    "Backup approver when the assigned reviewer is away, until the owner decides"
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "Case intake",
+      "statement": "The risk engine opens a case record for each driver case that crosses a risk threshold, with the driver id and the risk score.",
+      "acceptance_criteria": [
+        "Given a driver case that crosses a risk threshold, when the risk engine scores it, then a case record is created with the driver id and the risk score."
+      ],
+      "source_claim_ids": [
+        "W1",
+        "W5"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-01-kickoff.md",
+          "locator": "Product Lead",
+          "quote": "The risk engine scores each driver case and opens a case record with the driver id and the risk score."
+        },
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 2.2",
+          "quote": "Each case record stores the driver id, the risk score and the detection time."
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Reviewer approval before suspension",
+      "statement": "A risk ops reviewer approves every suspension before it takes effect, including cases with a risk score of 0.88 or higher. The agent never suspends a driver on its own. This rule applies until the runbook is amended, and the runbook change is a human decision.",
+      "acceptance_criteria": [
+        "Given a case with a risk score of 0.88 or higher, when the risk engine scores it, then the case enters status pending_approval and the driver is not suspended.",
+        "Given a case in status pending_approval, when a risk ops reviewer approves it, then the suspension takes effect and the reviewer id is recorded."
+      ],
+      "source_claim_ids": [
+        "W7",
+        "W8",
+        "W12"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 3.1",
+          "quote": "A risk ops reviewer approves every suspension before it takes effect."
+        },
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 3.2",
+          "quote": "The agent never suspends a driver on its own."
+        },
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Compliance Officer",
+          "quote": "Suspension still needs a person. A risk ops reviewer approves every suspension before it takes effect."
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Driver explanation window",
+      "statement": "The driver has 36 hours to submit an explanation in the driver app.",
+      "acceptance_criteria": [
+        "Given an open case, when the driver opens the driver app, then the app shows the hours left of the 36-hour explanation window."
+      ],
+      "source_claim_ids": [
+        "W11"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Risk Ops Lead",
+          "quote": "The driver has 36 hours to submit an explanation in the driver app. The 60-hour window no longer applies."
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Penalty posting after two approvals",
+      "statement": "A penalty is posted only after the operations director and the marketplace director both approve the case.",
+      "acceptance_criteria": [
+        "Given a case approved by the operations director only, when penalty posting runs, then no penalty is posted.",
+        "Given a case approved by both directors, when penalty posting runs, then the penalty is posted to the driver account."
+      ],
+      "source_claim_ids": [
+        "W9",
+        "W13"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 5.1",
+          "quote": "A penalty is posted only after the operations director and the marketplace director both approve the case."
+        },
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Compliance Officer",
+          "quote": "A penalty is posted only after the operations director and the marketplace director both approve the case."
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Reviewer decision record",
+      "statement": "[needs-owner-input] The reviewer records the approval decision and the reason. No source sets a reviewer decision deadline.",
+      "acceptance_criteria": [
+        "Given a reviewer decision on a case, when the reviewer saves it, then the decision and the reason are stored on the case."
+      ],
+      "source_claim_ids": [
+        "W10"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 5.2",
+          "quote": "The reviewer records the approval decision and the reason."
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "title": "Review session storage",
+      "statement": "[needs-dev-input] Review session state persists server-side with a 20-minute TTL so a reviewer can resume a case after a page reload.",
+      "acceptance_criteria": [
+        "Given an interrupted review, when the reviewer reopens the case within 20 minutes, then the review draft is restored."
+      ],
+      "source_claim_ids": [],
+      "citations": []
+    },
+    {
+      "id": "R7",
+      "title": "Enforcement record retention",
+      "statement": "Enforcement records are retained for 5 years.",
+      "acceptance_criteria": [
+        "Given a closed case, when 5 years have not passed after closure, then the enforcement record is still stored."
+      ],
+      "source_claim_ids": [
+        "W14"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 7.1",
+          "quote": "Enforcement records are retained for 5 years."
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "Driver appeal",
+      "statement": "A driver can appeal a suspension once, and the risk ops lead decides the appeal.",
+      "acceptance_criteria": [
+        "Given a suspended driver, when the driver submits an appeal, then the appeal is assigned to the risk ops lead.",
+        "Given a driver who already appealed, when the driver submits a second appeal, then the appeal is rejected."
+      ],
+      "source_claim_ids": [
+        "W15"
+      ],
+      "citations": [
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 6.1",
+          "quote": "A driver can appeal a suspension once, and the risk ops lead decides the appeal."
+        }
+      ]
+    },
+    {
+      "id": "MR1",
+      "title": "Explanation window migration (artifact-state gap)",
+      "statement": "Engineering changes the explanation window from the current 60 hours to 36 hours: EXPLANATION_WINDOW_HOURS 60 to 36 in windows.py, and risk_cases.explanation_window_hours default 60 to 36. Cases opened before the change keep the 60-hour window.",
+      "acceptance_criteria": [
+        "Given the migration is deployed, when a case is opened, then the explanation deadline is 36 hours after detected_at.",
+        "Given a case opened before the migration, when deadlines are computed, then the 60-hour window applies."
+      ],
+      "source_claim_ids": [
+        "W11",
+        "W16",
+        "W17"
+      ],
+      "citations": [
+        {
+          "source_file": "transcript-02-rule-change.md",
+          "locator": "Risk Ops Lead",
+          "quote": "Not yet. The code and the database still use 60 hours."
+        },
+        {
+          "source_file": "code-explanation-window.py.txt",
+          "locator": "windows.py",
+          "quote": "EXPLANATION_WINDOW_HOURS = 60"
+        },
+        {
+          "source_file": "db-enforcement-schema.sql",
+          "locator": "risk_cases.explanation_window_hours",
+          "quote": "explanation_window_hours INTEGER NOT NULL DEFAULT 60"
+        }
+      ]
+    },
+    {
+      "id": "MR2",
+      "title": "Suspension mode migration (artifact-state gap)",
+      "statement": "Engineering sets AUTO_SUSPEND_ENABLED from True to False in windows.py, so the agent cannot suspend a driver without a reviewer.",
+      "acceptance_criteria": [
+        "Given the migration is deployed, when a case with a risk score of 0.88 or higher is scored, then the case waits for a reviewer and AUTO_SUSPEND_ENABLED is False."
+      ],
+      "source_claim_ids": [
+        "W7",
+        "W18"
+      ],
+      "citations": [
+        {
+          "source_file": "code-explanation-window.py.txt",
+          "locator": "windows.py",
+          "quote": "AUTO_SUSPEND_ENABLED = True"
+        },
+        {
+          "source_file": "runbook-enforcement-policy.md",
+          "locator": "Section 3.2",
+          "quote": "The agent never suspends a driver on its own."
+        }
+      ]
+    }
+  ],
+  "clarify_answers": [
+    {
+      "id": "Q1",
+      "question": "If the assigned reviewer is away, who approves the suspension?",
+      "options": [
+        "Keep the reviewer approval rule and list the backup approver as an open owner decision",
+        "Let the agent suspend the driver when the reviewer is away",
+        "Defer. This blocks approval until the question is answered."
+      ],
+      "answer": "Keep the reviewer approval rule and list the backup approver as an open owner decision",
+      "recorded_result": "The spec keeps reviewer approval for every suspension. The backup approver stays an open owner decision in out_of_scope.",
+      "source_file": "transcript-02-rule-change.md",
+      "quote": "If the assigned reviewer is away, we have not decided who approves the suspension."
+    },
+    {
+      "id": "Q2",
+      "question": "The kickoff lets the agent suspend high-risk drivers, but the runbook requires reviewer approval. Which rule does the spec follow?",
+      "options": [
+        "Keep the written runbook",
+        "Change the runbook to match the kickoff decision",
+        "Defer. This blocks approval until the question is answered."
+      ],
+      "answer": "Keep the written runbook",
+      "recorded_result": "The spec keeps reviewer approval from the written runbook until the runbook is amended.",
+      "source_file": "runbook-enforcement-policy.md",
+      "quote": "A risk ops reviewer approves every suspension before it takes effect."
+    },
+    {
+      "id": "Q3",
+      "question": "The sources do not state a 12-hour reviewer deadline. What should the spec say?",
+      "options": [
+        "Drop the 12-hour deadline and keep the decision record as an assumption",
+        "Keep 12 hours and mark it as needing owner input",
+        "Defer. This blocks approval until the question is answered."
+      ],
+      "answer": "Drop the 12-hour deadline and keep the decision record as an assumption",
+      "recorded_result": "The 12-hour deadline is dropped. The decision record stays, labelled [needs-owner-input].",
+      "source_file": "runbook-enforcement-policy.md",
+      "quote": "The reviewer records the approval decision and the reason."
+    }
+  ]
+}

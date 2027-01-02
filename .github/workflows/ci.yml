@@ -10,9 +10,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python scripts/check_engine_imports.py
+      - run: python scripts/check_mutants.py
+      - name: pr size
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_pr_size.py
+      - name: no tracked secret files
+        run: |
+          python3 -c '
+          from pathlib import Path
+          import subprocess
+          import sys
+          sys.path.insert(0, ".")
+          from tests.blocked_secret_names import is_blocked_filename
+          hits = []
+          for raw in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
+              if not raw:
+                  continue
+              rel = raw.decode()
+              if is_blocked_filename(Path(rel).name):
+                  hits.append(rel)
+          assert hits == [], hits
+          '
       - run: pytest tests/ -q

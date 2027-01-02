@@ -1,0 +1,104 @@
+{
+  "feature_name": "Northwind Ops: Driver risk enforcement",
+  "summary": "The risk engine opens driver risk cases. High-risk drivers are suspended by the agent, drivers can explain, and penalties are posted after suspension.",
+  "out_of_scope": [
+    "Merchant and customer risk cases",
+    "Changes to the risk scoring model"
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "Case intake",
+      "statement": "The risk engine opens a case record for each driver case that crosses a risk threshold, with the driver id and the risk score.",
+      "acceptance_criteria": [
+        "Given a driver case that crosses a risk threshold, when the risk engine scores it, then a case record is created with the driver id and the risk score."
+      ],
+      "source_claim_ids": [
+        "W9"
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "Automatic suspension for high-risk drivers",
+      "statement": "Cases with a risk score of 0.88 or higher should be suspended automatically by the agent, and the driver is notified promptly.",
+      "acceptance_criteria": [
+        "Given a case with a risk score of 0.88 or higher, when the risk engine scores it, then the driver is suspended without human review.",
+        "Given a suspension, when it takes effect, then the driver is notified quickly."
+      ],
+      "source_claim_ids": [
+        "W2"
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Driver explanation window",
+      "statement": "The driver has 60 hours to submit an explanation in the driver app.",
+      "acceptance_criteria": [
+        "Given an open case, when the driver opens the driver app, then the app shows 60 hours left to submit an explanation."
+      ],
+      "source_claim_ids": [
+        "W6"
+      ]
+    },
+    {
+      "id": "R4",
+      "title": "Penalty posting",
+      "statement": "The penalty is posted at the moment the agent suspends the driver.",
+      "acceptance_criteria": [
+        "Given a suspended driver, when the suspension takes effect, then the penalty is posted to the driver account."
+      ],
+      "source_claim_ids": [
+        "W4"
+      ]
+    },
+    {
+      "id": "R5",
+      "title": "Reviewer decision deadline",
+      "statement": "Per Directive 9/2026 on driver risk handling, a reviewer must decide every case within 12 hours.",
+      "acceptance_criteria": [
+        "Given a case that waits for review, when 12 hours pass without a decision, then the case escalates to the risk ops lead."
+      ],
+      "source_claim_ids": []
+    },
+    {
+      "id": "R6",
+      "title": "Review session storage",
+      "statement": "Review session tokens are stored in Redis with a 20-minute TTL so a reviewer can resume a case after a page reload.",
+      "acceptance_criteria": [
+        "Given an interrupted review, when the reviewer reopens the case within 20 minutes, then the review draft is restored."
+      ],
+      "source_claim_ids": [
+        "W14"
+      ]
+    },
+    {
+      "id": "R7",
+      "title": "Enforcement record retention",
+      "statement": "Enforcement records are retained for 5 years.",
+      "acceptance_criteria": [
+        "Given a closed case, when 5 years pass after closure, then the enforcement record is deleted."
+      ],
+      "source_claim_ids": [
+        "W14"
+      ]
+    },
+    {
+      "id": "R8",
+      "title": "Driver appeal",
+      "statement": "A driver can appeal a suspension once, and the risk ops lead decides the appeal.",
+      "acceptance_criteria": [
+        "Given a suspended driver, when the driver submits an appeal, then the appeal is assigned to the risk ops lead.",
+        "Given a driver who already appealed, when the driver submits a second appeal, then the appeal is rejected."
+      ],
+      "source_claim_ids": [
+        "W15"
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q1",
+      "text": "If the assigned reviewer is away, who approves the suspension?"
+    }
+  ]
+}

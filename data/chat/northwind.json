@@ -1,0 +1,24 @@
+{
+  "sample_id": "northwind",
+  "turns": [
+    {
+      "requirement_id": "R1",
+      "role": "assistant",
+      "text": "R1 says the risk engine opens a driver risk case when a trip score crosses the recorded threshold. The quote is in the runbook."
+    },
+    {
+      "requirement_id": "R2",
+      "role": "assistant",
+      "text": "R2 says a risk ops reviewer approves every suspension before it takes effect. The agent never suspends a driver on its own."
+    },
+    {
+      "requirement_id": "R3",
+      "role": "assistant",
+      "text": "R3 uses the 36-hour explanation window from the later rule change. The 60-hour window no longer applies."
+    }
+  ],
+  "improve": {
+    "requirement_id": "R2",
+    "append": " The reviewer id is recorded when the suspension takes effect."
+  }
+}
