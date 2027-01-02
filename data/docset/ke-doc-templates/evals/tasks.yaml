@@ -1,0 +1,38 @@
+doc: tasks
+parent: lld.md
+status_values:
+  - Draft
+  - Ready for review
+  - Approved
+  - Rejected
+header_fields:
+  - Document status
+  - Version
+  - Parent document
+change_history_columns:
+  - Date
+  - Version
+  - Change
+  - Author
+decision_columns:
+  - ID
+  - Decision
+  - Options considered
+  - Chosen option
+  - Why
+  - Who decides
+  - Source quote
+  - Status
+decision_status_values:
+  - proposed
+  - approved
+citation_rule: Every statement is quoted from a source file, or marked Open question for engineer.
+ready_for_review_rule: A doc cannot reach Ready for review until its checks pass.
+approval_rule: An unresolved decision blocks approval of that doc and of its child docs.
+required_sections:
+  - "## Document header"
+  - "## Change history"
+  - "## Decisions"
+  - "## Task list"
+specific_checks:
+  - each_acceptance_criterion_maps_to_task_and_test

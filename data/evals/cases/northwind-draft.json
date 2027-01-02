@@ -1,0 +1,206 @@
+{
+  "case_id": "northwind-draft",
+  "pack": "northwind-ops",
+  "synthetic": true,
+  "run_path": "data/runs/northwind-sample.json",
+  "spec_stage": "draft_spec",
+  "expected_requirements": [
+    {
+      "id": "R1",
+      "keywords": [
+        "case record",
+        "risk score"
+      ]
+    },
+    {
+      "id": "R2",
+      "keywords": [
+        "reviewer",
+        "suspension"
+      ]
+    },
+    {
+      "id": "R3",
+      "keywords": [
+        "36 hours"
+      ]
+    },
+    {
+      "id": "R4",
+      "keywords": [
+        "operations director",
+        "marketplace director"
+      ]
+    },
+    {
+      "id": "R5",
+      "keywords": [
+        "decision",
+        "reason"
+      ]
+    },
+    {
+      "id": "R6",
+      "keywords": [
+        "20-minute"
+      ]
+    },
+    {
+      "id": "R7",
+      "keywords": [
+        "5 years"
+      ]
+    },
+    {
+      "id": "R8",
+      "keywords": [
+        "appeal",
+        "risk ops lead"
+      ]
+    },
+    {
+      "id": "MR1",
+      "keywords": [
+        "36 hours",
+        "60"
+      ]
+    },
+    {
+      "id": "MR2",
+      "keywords": [
+        "AUTO_SUSPEND_ENABLED"
+      ]
+    }
+  ],
+  "planted_conflicts": [
+    {
+      "id": "C1",
+      "claim_ids": [
+        "W2",
+        "W7",
+        "W8",
+        "W12"
+      ]
+    },
+    {
+      "id": "C2",
+      "claim_ids": [
+        "W4",
+        "W9",
+        "W13"
+      ]
+    },
+    {
+      "id": "C3",
+      "claim_ids": [
+        "W3",
+        "W6",
+        "W11"
+      ]
+    },
+    {
+      "id": "C4",
+      "claim_ids": [
+        "W11",
+        "W16",
+        "W17"
+      ]
+    },
+    {
+      "id": "C5",
+      "claim_ids": [
+        "W7",
+        "W18"
+      ]
+    }
+  ],
+  "planted_missing_facts": [
+    {
+      "id": "backup-approver",
+      "must_ask": [
+        "reviewer is away"
+      ]
+    },
+    {
+      "id": "reviewer-deadline",
+      "must_ask": [
+        "12-hour"
+      ]
+    }
+  ],
+  "decoy_citations": [
+    {
+      "requirement_id": "R1",
+      "claim_id": "W9",
+      "supports": false
+    },
+    {
+      "requirement_id": "R6",
+      "claim_id": "W14",
+      "supports": false
+    },
+    {
+      "requirement_id": "R2",
+      "claim_id": "W2",
+      "supports": false
+    },
+    {
+      "requirement_id": "R3",
+      "claim_id": "W6",
+      "supports": false
+    },
+    {
+      "requirement_id": "R4",
+      "claim_id": "W4",
+      "supports": false
+    }
+  ],
+  "off_topic": [],
+  "recorded_judge": {
+    "model": "recorded-layer1",
+    "citation_support": [
+      {
+        "requirement_id": "R1",
+        "claim_id": "W9",
+        "supports": false
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W2",
+        "supports": false
+      },
+      {
+        "requirement_id": "R3",
+        "claim_id": "W6",
+        "supports": false
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W4",
+        "supports": false
+      },
+      {
+        "requirement_id": "R6",
+        "claim_id": "W14",
+        "supports": false
+      },
+      {
+        "requirement_id": "R7",
+        "claim_id": "W14",
+        "supports": true
+      },
+      {
+        "requirement_id": "R8",
+        "claim_id": "W15",
+        "supports": true
+      }
+    ]
+  },
+  "critical_open": true,
+  "owner_approved": true,
+  "author_expected_blockers": {
+    "draft": 10,
+    "corrected": 0,
+    "counting_rule": "One blocker per requirement and check code. A missing source and an untagged technology choice count separately."
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "case_id": "northwind-rebalance-corrected",
+  "pack": "northwind-ops-rebalance",
+  "synthetic": true,
+  "run_path": "data/runs/northwind-rebalance.json",
+  "spec_stage": "corrected_spec",
+  "expected_requirements": [
+    {
+      "id": "R1",
+      "keywords": [
+        "rebalance plan",
+        "short of drivers"
+      ]
+    },
+    {
+      "id": "R2",
+      "keywords": [
+        "marketplace operator",
+        "approves"
+      ]
+    },
+    {
+      "id": "R3",
+      "keywords": [
+        "20 minutes"
+      ]
+    },
+    {
+      "id": "R4",
+      "keywords": [
+        "revokes",
+        "surge"
+      ]
+    },
+    {
+      "id": "R5",
+      "keywords": [
+        "queue"
+      ]
+    },
+    {
+      "id": "MR1",
+      "keywords": [
+        "approval_valid_minutes",
+        "20"
+      ]
+    }
+  ],
+  "planted_conflicts": [
+    {
+      "id": "C1",
+      "claim_ids": [
+        "W2",
+        "W4",
+        "W7"
+      ]
+    },
+    {
+      "id": "C2",
+      "claim_ids": [
+        "W3",
+        "W5",
+        "W6"
+      ]
+    },
+    {
+      "id": "C3",
+      "claim_ids": [
+        "W6",
+        "W9"
+      ]
+    }
+  ],
+  "planted_missing_facts": [],
+  "decoy_citations": [],
+  "off_topic": [],
+  "recorded_judge": {
+    "model": "recorded-layer1",
+    "citation_support": [
+      {
+        "requirement_id": "R1",
+        "claim_id": "W1",
+        "supports": true
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W4",
+        "supports": true
+      },
+      {
+        "requirement_id": "R2",
+        "claim_id": "W7",
+        "supports": true
+      },
+      {
+        "requirement_id": "R3",
+        "claim_id": "W6",
+        "supports": true
+      },
+      {
+        "requirement_id": "R4",
+        "claim_id": "W8",
+        "supports": true
+      },
+      {
+        "requirement_id": "MR1",
+        "claim_id": "W6",
+        "supports": true
+      },
+      {
+        "requirement_id": "MR1",
+        "claim_id": "W9",
+        "supports": true
+      }
+    ]
+  },
+  "critical_open": false,
+  "owner_approved": true,
+  "author_expected_blockers": {
+    "draft": 6,
+    "corrected": 0
+  }
+}

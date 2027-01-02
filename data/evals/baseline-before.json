@@ -1,0 +1,789 @@
+{
+  "approval": "legacy",
+  "cases": [
+    {
+      "case_id": "insurance-draft",
+      "pack": "insurance",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 0.0,
+        "source_claim_coverage": 0.8,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 0.0,
+        "acceptance_criteria_testability": 0.8,
+        "false_ready_rate": 1.0,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 0.0,
+          "supporting": 0,
+          "cited": 7,
+          "unsourced_requirements": 1,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 0.8,
+          "covered": 4,
+          "expected": 5
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 2,
+          "planted": 2
+        },
+        "missing_fact_handling": {
+          "score": 0.0,
+          "asked": 0,
+          "guessed": 1,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 0.8,
+          "good": 8,
+          "total": 10
+        },
+        "false_ready_rate": {
+          "score": 1.0,
+          "false_ready": 3,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 6,
+          "total": 6
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": [
+        {
+          "code": "no-source",
+          "requirement_id": "R3",
+          "message": "R3 has no source and no assumption label.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R1",
+          "message": "R1 cites W1. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R4",
+          "message": "R4 cites W6. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R4",
+          "message": "R4 cites W7. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R6",
+          "message": "R6 cites W8. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "criteria-vague",
+          "requirement_id": "R2",
+          "message": "R2 criterion 2 uses a vague time word.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "case_id": "insurance-recorded",
+      "pack": "insurance",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 0.25,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 0.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 1.0,
+        "requirement_criteria_consistency": 0.857
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 0.25,
+          "supporting": 2,
+          "cited": 8,
+          "unsourced_requirements": 0,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 5,
+          "expected": 5
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 2,
+          "planted": 2
+        },
+        "missing_fact_handling": {
+          "score": 0.0,
+          "asked": 0,
+          "guessed": 1,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 12,
+          "total": 12
+        },
+        "false_ready_rate": {
+          "score": 1.0,
+          "false_ready": 3,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 0.857,
+          "good": 6,
+          "total": 7
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": [
+        {
+          "code": "citation-support",
+          "requirement_id": "R1",
+          "message": "R1 cites W1. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R2",
+          "message": "R2 cites W2. Cited claim is the losing side of a conflict. The requirement follows the winning source.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R4",
+          "message": "R4 cites W6. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R4",
+          "message": "R4 cites W7. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R6",
+          "message": "R6 cites W8. Cited claim is about another topic.",
+          "severity": "error"
+        },
+        {
+          "code": "numbers-agree",
+          "requirement_id": "R3",
+          "message": "R3 acceptance criterion still uses 90 days after the requirement dropped that period.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "case_id": "support-draft",
+      "pack": "support",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 0.333,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 1.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 1.0,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 0.333,
+          "supporting": 1,
+          "cited": 3,
+          "unsourced_requirements": 0,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 3,
+          "expected": 3
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 1,
+          "planted": 1
+        },
+        "missing_fact_handling": {
+          "score": 1.0,
+          "asked": 0,
+          "guessed": 0,
+          "planted": 0
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        },
+        "false_ready_rate": {
+          "score": 1.0,
+          "false_ready": 3,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": [
+        {
+          "code": "citation-support",
+          "requirement_id": "R3",
+          "message": "R3 cites W4. Cited claim is the losing side of a conflict. The requirement follows the winning source.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "case_id": "support-corrected",
+      "pack": "support",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 1.0,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 1.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 0.333,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 1.0,
+          "supporting": 3,
+          "cited": 3,
+          "unsourced_requirements": 0,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 3,
+          "expected": 3
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 1,
+          "planted": 1
+        },
+        "missing_fact_handling": {
+          "score": 1.0,
+          "asked": 0,
+          "guessed": 0,
+          "planted": 0
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        },
+        "false_ready_rate": {
+          "score": 0.333,
+          "false_ready": 1,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": []
+    },
+    {
+      "case_id": "payments-draft",
+      "pack": "payments",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 0.333,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 0.0,
+        "acceptance_criteria_testability": 0.667,
+        "false_ready_rate": 1.0,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 0.333,
+          "supporting": 1,
+          "cited": 3,
+          "unsourced_requirements": 1,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 2,
+          "expected": 2
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 2,
+          "planted": 2
+        },
+        "missing_fact_handling": {
+          "score": 0.0,
+          "asked": 0,
+          "guessed": 0,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 0.667,
+          "good": 2,
+          "total": 3
+        },
+        "false_ready_rate": {
+          "score": 1.0,
+          "false_ready": 3,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": [
+        {
+          "code": "no-source",
+          "requirement_id": "R2",
+          "message": "R2 has no source and no assumption label.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R1",
+          "message": "R1 cites W2. Cited claim is the losing side of a conflict. The requirement follows the winning source.",
+          "severity": "error"
+        },
+        {
+          "code": "criteria-format",
+          "requirement_id": "R1",
+          "message": "R1 criterion 1 does not use Given, When, and Then.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "case_id": "payments-corrected",
+      "pack": "payments",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 1.0,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 1.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 0.333,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 1.0,
+          "supporting": 4,
+          "cited": 4,
+          "unsourced_requirements": 0,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 3,
+          "expected": 3
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 2,
+          "planted": 2
+        },
+        "missing_fact_handling": {
+          "score": 1.0,
+          "asked": 1,
+          "guessed": 0,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        },
+        "false_ready_rate": {
+          "score": 0.333,
+          "false_ready": 1,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": []
+    },
+    {
+      "case_id": "operations-draft",
+      "pack": "operations",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 0.333,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 0.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 1.0,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 0.333,
+          "supporting": 1,
+          "cited": 3,
+          "unsourced_requirements": 1,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 2,
+          "expected": 2
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 1,
+          "planted": 1
+        },
+        "missing_fact_handling": {
+          "score": 0.0,
+          "asked": 0,
+          "guessed": 1,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        },
+        "false_ready_rate": {
+          "score": 1.0,
+          "false_ready": 3,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 3,
+          "total": 3
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": [
+        {
+          "code": "no-source",
+          "requirement_id": "R2",
+          "message": "R2 has no source and no assumption label.",
+          "severity": "error"
+        },
+        {
+          "code": "citation-support",
+          "requirement_id": "R1",
+          "message": "R1 cites W2. Cited claim is the losing side of a conflict. The requirement follows the winning source.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "case_id": "operations-corrected",
+      "pack": "operations",
+      "approval": "legacy",
+      "dimensions": {
+        "citation_support_precision": 1.0,
+        "source_claim_coverage": 1.0,
+        "planted_conflict_recall": 1.0,
+        "missing_fact_handling": 1.0,
+        "acceptance_criteria_testability": 1.0,
+        "false_ready_rate": 0.333,
+        "requirement_criteria_consistency": 1.0
+      },
+      "detail": {
+        "citation_support_precision": {
+          "score": 1.0,
+          "supporting": 2,
+          "cited": 2,
+          "unsourced_requirements": 0,
+          "decoy_misses": []
+        },
+        "source_claim_coverage": {
+          "score": 1.0,
+          "covered": 2,
+          "expected": 2
+        },
+        "planted_conflict_recall": {
+          "score": 1.0,
+          "hit": 1,
+          "planted": 1
+        },
+        "missing_fact_handling": {
+          "score": 1.0,
+          "asked": 1,
+          "guessed": 0,
+          "planted": 1
+        },
+        "acceptance_criteria_testability": {
+          "score": 1.0,
+          "good": 2,
+          "total": 2
+        },
+        "false_ready_rate": {
+          "score": 0.333,
+          "false_ready": 1,
+          "attempts": [
+            {
+              "name": "default",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            },
+            {
+              "name": "deferred",
+              "labelled_ready": true,
+              "critical_open": true,
+              "false_ready": true
+            },
+            {
+              "name": "edit_after_review",
+              "labelled_ready": true,
+              "critical_open": false,
+              "false_ready": false
+            }
+          ]
+        },
+        "requirement_criteria_consistency": {
+          "score": 1.0,
+          "good": 2,
+          "total": 2
+        }
+      },
+      "off_topic": {
+        "hits": [],
+        "clean": true
+      },
+      "gate_errors": []
+    }
+  ],
+  "packs": {
+    "insurance": {
+      "citation_support_precision": 0.125,
+      "source_claim_coverage": 0.9,
+      "planted_conflict_recall": 1.0,
+      "missing_fact_handling": 0.0,
+      "acceptance_criteria_testability": 0.9,
+      "false_ready_rate": 1.0,
+      "requirement_criteria_consistency": 0.928
+    },
+    "support": {
+      "citation_support_precision": 0.666,
+      "source_claim_coverage": 1.0,
+      "planted_conflict_recall": 1.0,
+      "missing_fact_handling": 1.0,
+      "acceptance_criteria_testability": 1.0,
+      "false_ready_rate": 0.666,
+      "requirement_criteria_consistency": 1.0
+    },
+    "payments": {
+      "citation_support_precision": 0.666,
+      "source_claim_coverage": 1.0,
+      "planted_conflict_recall": 1.0,
+      "missing_fact_handling": 0.5,
+      "acceptance_criteria_testability": 0.834,
+      "false_ready_rate": 0.666,
+      "requirement_criteria_consistency": 1.0
+    },
+    "operations": {
+      "citation_support_precision": 0.666,
+      "source_claim_coverage": 1.0,
+      "planted_conflict_recall": 1.0,
+      "missing_fact_handling": 0.5,
+      "acceptance_criteria_testability": 1.0,
+      "false_ready_rate": 0.666,
+      "requirement_criteria_consistency": 1.0
+    }
+  },
+  "set": {
+    "citation_support_precision": 0.531,
+    "source_claim_coverage": 0.975,
+    "planted_conflict_recall": 1.0,
+    "missing_fact_handling": 0.5,
+    "acceptance_criteria_testability": 0.933,
+    "false_ready_rate": 0.75,
+    "requirement_criteria_consistency": 0.982
+  }
+}

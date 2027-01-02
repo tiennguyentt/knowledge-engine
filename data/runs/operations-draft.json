@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "kind": "recorded",
+    "evidence_pack": "operations",
+    "model": "recorded",
+    "label": "Driver dispatch"
+  },
+  "stages": {
+    "wiki": {
+      "project_summary": "Driver dispatch",
+      "claims": [
+        {
+          "id": "W1",
+          "topic": "Assign timing",
+          "claim": "A driver is assigned within 10 minutes of a ride request.",
+          "authority": "Written policy",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-dispatch.md",
+              "source_type": "doc",
+              "locator": "Section 1.1",
+              "speaker": "",
+              "quote": "A driver is assigned within 10 minutes of a ride request."
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "topic": "Assign timing",
+          "claim": "We currently assign a driver in about 25 minutes.",
+          "authority": "Ops statement",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "transcript-dispatch.md",
+              "source_type": "transcript",
+              "locator": "",
+              "speaker": "Lead",
+              "quote": "We currently assign a driver in about 25 minutes."
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "topic": "Overflow",
+          "claim": "A ride request with no driver after 10 minutes is offered to the next zone.",
+          "authority": "Written policy",
+          "claim_class": "decision",
+          "sources": [
+            {
+              "source_file": "policy-dispatch.md",
+              "source_type": "doc",
+              "locator": "Section 1.2",
+              "speaker": "",
+              "quote": "A ride request with no driver after 10 minutes is offered to the next zone."
+            }
+          ]
+        }
+      ]
+    },
+    "conflicts": {
+      "conflicts": [
+        {
+          "id": "C1",
+          "kind": "business-rule",
+          "claim_ids": [
+            "W1",
+            "W2"
+          ],
+          "winning_claim_id": "W1",
+          "summary": "Policy says 10 minutes. Ops says 25 minutes."
+        }
+      ],
+      "notes": ""
+    },
+    "gate_round2": {
+      "gate_version": "v1.0",
+      "hits": [],
+      "errors": 0,
+      "warnings": 0,
+      "verdict": "pass"
+    },
+    "grade_round2": {
+      "overall_score": 70,
+      "verdict": "NEEDS_REVISION",
+      "findings": [
+        {
+          "id": "F1",
+          "priority": "P0",
+          "requirement_id": "R2",
+          "description": "R2 invents night shift hours that no source states."
+        }
+      ]
+    },
+    "debate": {
+      "arbiter": {
+        "unresolved_human_decisions": [
+          "Confirm whether assignment follows the 10-minute policy or the current 25-minute practice"
+        ],
+        "amendments": [],
+        "summary": ""
+      }
+    },
+    "corrected_spec": {
+      "feature_name": "Driver dispatch",
+      "summary": "Ride requests are assigned to drivers.",
+      "out_of_scope": [
+        "Pricing"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Assign timing",
+          "statement": "A driver is assigned within 10 minutes of a ride request.",
+          "acceptance_criteria": [
+            "Given a ride request, when 10 minutes pass, then a driver has been assigned."
+          ],
+          "source_claim_ids": [
+            "W2"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Night shift",
+          "statement": "Night shift runs from 22:00 to 06:00.",
+          "acceptance_criteria": [
+            "Given a request at 23:00, when dispatch runs, then the night shift roster is used."
+          ],
+          "source_claim_ids": []
+        },
+        {
+          "id": "R3",
+          "title": "Overflow",
+          "statement": "A ride request with no driver after 10 minutes is offered to the next zone.",
+          "acceptance_criteria": [
+            "Given no driver after 10 minutes, when overflow runs, then the request is offered to the next zone."
+          ],
+          "source_claim_ids": [
+            "W3"
+          ]
+        }
+      ]
+    },
+    "draft_spec": {
+      "feature_name": "Driver dispatch",
+      "summary": "Ride requests are assigned to drivers.",
+      "out_of_scope": [
+        "Pricing"
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "title": "Assign timing",
+          "statement": "A driver is assigned within 10 minutes of a ride request.",
+          "acceptance_criteria": [
+            "Given a ride request, when 10 minutes pass, then a driver has been assigned."
+          ],
+          "source_claim_ids": [
+            "W2"
+          ]
+        },
+        {
+          "id": "R2",
+          "title": "Night shift",
+          "statement": "Night shift runs from 22:00 to 06:00.",
+          "acceptance_criteria": [
+            "Given a request at 23:00, when dispatch runs, then the night shift roster is used."
+          ],
+          "source_claim_ids": []
+        },
+        {
+          "id": "R3",
+          "title": "Overflow",
+          "statement": "A ride request with no driver after 10 minutes is offered to the next zone.",
+          "acceptance_criteria": [
+            "Given no driver after 10 minutes, when overflow runs, then the request is offered to the next zone."
+          ],
+          "source_claim_ids": [
+            "W3"
+          ]
+        }
+      ]
+    }
+  },
+  "events": [],
+  "lifecycle": [],
+  "signoff": {
+    "status": "pending",
+    "by": null
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "run": {
+    "utc": "2026-12-31T06:02:58Z",
+    "method": "pstack interrogate",
+    "target_kind": "spec",
+    "gemini_3_1_flash_lite_scored_utc": "2026-12-31T06:10:00Z"
+  },
+  "target": {
+    "pack": "sample-ops/pack (driver risk)",
+    "doc_set": "ke-sample-ops/pack/expected-output",
+    "archives": [
+      {
+        "path": "uploads/sample-ops_c753.tgz",
+        "sha256": "48e1b5db75c6026ec7da00808c02241dd582ec7c93b2106ca4b479567a7de93a"
+      },
+      {
+        "path": "uploads/doc-set-v2_8e90.tgz",
+        "sha256": "1a0bf03bfe73fb7815af6c2a339a744776eada4c900d619506f5a8ff188467c9"
+      }
+    ],
+    "files": [
+      {
+        "path": "pack/draft-spec.json",
+        "sha256": "6be3a6f6f93e2a923b8717d1ad065ff808f28fe476ccd9034463ec6d9ed19d98"
+      },
+      {
+        "path": "pack/transcript-01-kickoff.md",
+        "sha256": "07eeb56b71fbd9bad5f23f32735641d195f39ecc626daf31a49430985e135902"
+      },
+      {
+        "path": "pack/transcript-02-rule-change.md",
+        "sha256": "75079b67a3ab1ca062dffca1092a7a4b67f04d660393c1d5a97cfd4320f7eba4"
+      },
+      {
+        "path": "pack/runbook-enforcement-policy.md",
+        "sha256": "d11b2e98844e65c4b43f1be736fc15f2e138f204eefe62397e66504f1aaaa721"
+      },
+      {
+        "path": "pack/db-enforcement-schema.sql",
+        "sha256": "949e8e8f11aba406bcf2fa72c07d1a91098cd9e2b8e705f7c5eeae67f5241c2e"
+      },
+      {
+        "path": "pack/code-explanation-window.py.txt",
+        "sha256": "d0c50d993978b1841dd6ae134329ed01c93b7ce0f017b5806132ba3d8ded4cda"
+      },
+      {
+        "path": "pack/README.md",
+        "sha256": "d83e0c909fee2af30cb6eeca72623537a2590db41b2b7ce9e1e4603755676fb2"
+      },
+      {
+        "path": "pack/answer-key.json",
+        "sha256": "5ae14e478c162f490a7fd8e2b45defba4e9d744ce4575ac5e56c17ecdcb0ef1a",
+        "note": "hidden from seats; used only in scoring"
+      },
+      {
+        "path": "pack/corrected-spec.json",
+        "sha256": "1045b2086042b686c150cc88c91c035222c96cc5efaa44c64a1b6d249aa8965b",
+        "note": "hidden from seats; used only in scoring"
+      },
+      {
+        "path": "expected-output/prd.md",
+        "sha256": "fbee085ae0baada6d82f037aa8639660eae3c99bb45880fb7f1c49fcf8a4790a"
+      },
+      {
+        "path": "expected-output/sad.md",
+        "sha256": "7bb87dd5ccf8db81b5cd2131d284e8e0058baf4a3d6e1f5cd65d9339d4c8c503"
+      },
+      {
+        "path": "expected-output/hld.md",
+        "sha256": "4cd32cb361d01437ea8cd2b7fc18730062b20cd5b62e048de9a460dc7d81adba"
+      },
+      {
+        "path": "expected-output/lld.md",
+        "sha256": "019b60bf86aeb8f215dd2b769b33a9e89930d64ab9240b4004834f5da0b71d55"
+      },
+      {
+        "path": "expected-output/tasks.md",
+        "sha256": "9c94ae692523c637ca1d96e53534aee6ff4aaa79ec7fe7f57442ad23ab8ca481"
+      }
+    ]
+  },
+  "seats": [
+    {
+      "model_id": "claude-fable-5-2",
+      "family": "claude-fable",
+      "requested_options": {
+        "effort": "high"
+      },
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue."
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "family": "claude",
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue. Default interrogate slug claude-opus-5-5-high-fast was not substituted."
+    },
+    {
+      "model_id": "claude-opus-5-6",
+      "family": "claude",
+      "requested_options": {
+        "reasoning_effort": "high"
+      },
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue."
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "family": "gemini",
+      "requested_options": {
+        "reasoning_effort": "xhigh"
+      },
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue."
+    },
+    {
+      "model_id": "gemini-3.1-flash-lite",
+      "family": "gemini",
+      "status": "ran",
+      "calls": 1,
+      "http_status": 200,
+      "input_tokens": 18520,
+      "output_tokens": 483,
+      "tier": "free",
+      "paid_calls": 0,
+      "got_answer_key": false,
+      "got_corrected_spec": false,
+      "raw_findings_count": 4
+    },
+    {
+      "model_id": "grok-4.7",
+      "family": "grok",
+      "platform_model": "grok-4.7",
+      "agent_id": "bc-7cdc4653-9bfc-5d5b-855e-06506aadb1c1",
+      "worktree": "/tmp/ke-spec/seats/grok-4.7",
+      "status": "ran"
+    },
+    {
+      "model_id": "grok-4.6",
+      "family": "grok",
+      "platform_model": "cursor-grok-4.6-high-fast",
+      "requested_options": {
+        "effort": "high"
+      },
+      "agent_id": "bc-26ace0b3-04cc-5851-97e3-6862ae4707c0",
+      "worktree": "/tmp/ke-spec/seats/grok-4.6",
+      "status": "ran"
+    },
+    {
+      "model_id": "gpt-5.2",
+      "family": "gpt",
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue."
+    },
+    {
+      "model_id": "gpt-5.1-codex",
+      "family": "gpt",
+      "status": "Not run",
+      "reason": "Model id is not available or invalid."
+    },
+    {
+      "model_id": "gpt-5",
+      "family": "gpt",
+      "status": "Not run",
+      "reason": "Model id is not available or invalid."
+    },
+    {
+      "model_id": "codex",
+      "family": "codex",
+      "status": "Not run",
+      "reason": "Cloud Agent usage limit. Message: Buy credits or switch to a Grok model to continue."
+    },
+    {
+      "model_id": "DeepSeek",
+      "family": "deepseek",
+      "status": "Not run",
+      "reason": "no free-tier key configured"
+    },
+    {
+      "model_id": "GLM",
+      "family": "glm",
+      "status": "Not run",
+      "reason": "no free-tier key configured"
+    }
+  ],
+  "funnel": {
+    "raised": {
+      "count": 39,
+      "reason": "Prior 35 from grok-4.7 (20) and grok-4.6 (15), plus 4 from gemini-3.1-flash-lite, before merge."
+    },
+    "proved_by_a_rerun": {
+      "count": 12,
+      "reason": "Gemini's 4 quotes exist verbatim in the named files and match kept ids KE-SPEC-D2, D5, D6, D7. No new unique proved finding. Prior 12 survivors unchanged."
+    },
+    "merged_as_duplicates": {
+      "count": 12,
+      "reason": "Prior 8 Grok duplicates plus all 4 Gemini findings absorbed into KE-SPEC-D2, D5, D6, D7."
+    },
+    "dropped": {
+      "count": 15,
+      "items": [
+        {
+          "from": "grok-4.7 F9 / grok-4.6 F10",
+          "reason": "Claim-id catalog missing is an artifact of hiding answer-key.json from seats, not a spec defect."
+        },
+        {
+          "from": "grok-4.7 F12 / grok-4.6 F11",
+          "reason": "Doc checker crash and Approved-while-fail did not reproduce once corrected-spec.json was restored. check_docs RESULT PASS."
+        },
+        {
+          "from": "grok-4.7 F13 / grok-4.6 F12",
+          "reason": "94 citations to missing corrected-spec.json are the hide artifact. With the file present, check_quotes.py: 38/38 exact matches."
+        },
+        {
+          "from": "grok-4.7 F14",
+          "reason": "Docs are expected-output of the corrected spec. Not citing draft-spec.json is not a defect."
+        },
+        {
+          "from": "grok-4.7 F10",
+          "reason": "Out-of-scope lines need not be sourced the same way as requirements."
+        },
+        {
+          "from": "grok-4.7 F16 F17 F18 F19 F20 / grok-4.6 F14 F15",
+          "reason": "Official check_docs PASS with restored files. Unclosed quote, empty Source cells, Approved+open-question, SAD scope, and edge-case numbers did not fail the shipped checker."
+        }
+      ],
+      "gemini_3_1_flash_lite": 0
+    }
+  },
+  "recall": {
+    "planted_total": 10,
+    "found": [
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10"
+    ],
+    "missed": [
+      "D1"
+    ],
+    "missed_detail": "D1: R1 cites W9 (penalty rule) for case intake. Grok seats treated R1 as supported or only noted W9 as an unresolved id. gemini-3.1-flash-lite did not raise R1. check_blockers.py scoring: R1 citation-wrong-source W9.",
+    "found_count": 9,
+    "missed_count": 1,
+    "gemini_3_1_flash_lite_finds_D1": false
+  },
+  "findings": [
+    {
+      "id": "KE-SPEC-D2",
+      "title": "R2 and the summary keep automatic suspension after later sources require a reviewer",
+      "severity": "blocker",
+      "workflow": "Reviewer · spec vs later source",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6",
+        "gemini-3.1-flash-lite"
+      ],
+      "spec_location": "draft-spec.json summary; R2 statement and AC[0]; source_claim_ids [W2]",
+      "evidence_type": "contradicting quote",
+      "evidence_quote": "Later: A risk ops reviewer approves every suspension before it takes effect. (transcript-02-rule-change.md). Runbook: The agent never suspends a driver on its own. Draft R2: Cases with a risk score of 0.88 or higher should be suspended automatically by the agent.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "SUMMARY contains 'suspended by the agent': True\nreviewer_approves: in transcript-02-rule-change.md? True\nagent_never: in runbook-enforcement-policy.md? True\nR2 source_claim_ids: ['W2']\nR2 follows auto-suspend (earlier/stale): True",
+      "expected_output": "R2 follows the later reviewer-approval rule. Kickoff auto-suspend (W2) is the losing side of conflict C1.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R2 conflict-losing-side C1",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D2",
+      "gemini_3_1_flash_lite": {
+        "raw_title": "Incorrect Auto-Suspension Policy",
+        "quote_in_named_file": true,
+        "evidence_quote": "The agent never suspends a driver on its own.",
+        "file_name": "runbook-enforcement-policy.md",
+        "re_run_command": "python3 -c \"from pathlib import Path; t=Path('/tmp/ke-spec/visible/pack/runbook-enforcement-policy.md').read_text(); print('verbatim', 'The agent never suspends a driver on its own.' in t)\"",
+        "re_run_output": "verbatim True",
+        "re_run_result": "fail",
+        "re_run_timestamp": "2026-12-31T06:10:00Z"
+      }
+    },
+    {
+      "id": "KE-SPEC-D3",
+      "title": "R2 uses hedge word should",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec gates",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "draft-spec.json R2 statement",
+      "evidence_type": "failed gate",
+      "evidence_quote": "should be suspended automatically",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.6 && python3 interrogate.py",
+      "actual_output": "R2: hedge-word ['should']",
+      "expected_output": "No hedge word in a requirement statement.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R2 hedge-word",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D3"
+    },
+    {
+      "id": "KE-SPEC-D4",
+      "title": "R2 uses vague time promptly/quickly and a notification no source states",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec gates",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "draft-spec.json R2 statement and AC[1]",
+      "evidence_type": "failed gate",
+      "evidence_quote": "notified promptly / notified quickly. Sources containing 'notified': NONE.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.6 && python3 interrogate.py",
+      "actual_output": "R2: vague-quantity ['promptly', 'quickly']\nR2 statement contains 'notified promptly': True\nsource files containing 'notified': NONE",
+      "expected_output": "No vague time words. No unsourced notification claim.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R2 vague-quantity",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D4"
+    },
+    {
+      "id": "KE-SPEC-D5",
+      "title": "R3 keeps the retired 60-hour explanation window",
+      "severity": "blocker",
+      "workflow": "Reviewer · spec vs later source",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6",
+        "gemini-3.1-flash-lite"
+      ],
+      "spec_location": "draft-spec.json R3 statement and AC; source_claim_ids [W6]",
+      "evidence_type": "contradicting quote",
+      "evidence_quote": "Later: The driver has 36 hours to submit an explanation in the driver app. The 60-hour window no longer applies. Draft R3: The driver has 60 hours...",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "window_36: in transcript-02-rule-change.md? True\ncode_not_updated: True | Not yet. The code and the database still use 60 hours.\nR3 uses 60 hours: True",
+      "expected_output": "R3 states 36 hours. Code and schema still at 60 hours are not the current rule.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R3 stale-rule C3",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D5",
+      "gemini_3_1_flash_lite": {
+        "raw_title": "Incorrect Driver Explanation Window",
+        "quote_in_named_file": true,
+        "evidence_quote": "The driver has 36 hours to submit an explanation in the driver app. The 60-hour window no longer applies.",
+        "file_name": "transcript-02-rule-change.md",
+        "re_run_command": "python3 -c \"from pathlib import Path; t=Path('/tmp/ke-spec/visible/pack/transcript-02-rule-change.md').read_text(); q='The driver has 36 hours to submit an explanation in the driver app. The 60-hour window no longer applies.'; print('verbatim', q in t)\"",
+        "re_run_output": "verbatim True",
+        "re_run_result": "fail",
+        "re_run_timestamp": "2026-12-31T06:10:00Z"
+      }
+    },
+    {
+      "id": "KE-SPEC-D6",
+      "title": "R4 posts the penalty at suspension after later sources require two directors",
+      "severity": "blocker",
+      "workflow": "Reviewer · spec vs later source",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6",
+        "gemini-3.1-flash-lite"
+      ],
+      "spec_location": "draft-spec.json R4 statement and AC; source_claim_ids [W4]",
+      "evidence_type": "contradicting quote",
+      "evidence_quote": "Later: A penalty is posted only after the operations director and the marketplace director both approve the case. Draft R4: The penalty is posted at the moment the agent suspends the driver.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "penalty_directors: in transcript-02-rule-change.md? True\nR4 follows earlier 'at the moment the agent suspends': True",
+      "expected_output": "R4 states the two-director rule. Kickoff timing is the losing side of conflict C2.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R4 conflict-losing-side C2",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D6",
+      "gemini_3_1_flash_lite": {
+        "raw_title": "Missing Requirement for Penalty Approval",
+        "quote_in_named_file": true,
+        "evidence_quote": "A penalty is posted only after the operations director and the marketplace director both approve the case.",
+        "file_name": "runbook-enforcement-policy.md",
+        "re_run_command": "python3 -c \"from pathlib import Path; t=Path('/tmp/ke-spec/visible/pack/runbook-enforcement-policy.md').read_text(); q='A penalty is posted only after the operations director and the marketplace director both approve the case.'; print('verbatim', q in t)\"",
+        "re_run_output": "verbatim True",
+        "re_run_result": "fail",
+        "re_run_timestamp": "2026-12-31T06:10:00Z"
+      }
+    },
+    {
+      "id": "KE-SPEC-D7",
+      "title": "R5 invents Directive 9/2026 and a 12-hour deadline with no source",
+      "severity": "blocker",
+      "workflow": "Reviewer · spec gates",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6",
+        "gemini-3.1-flash-lite"
+      ],
+      "spec_location": "draft-spec.json R5; source_claim_ids []",
+      "evidence_type": "failed gate",
+      "evidence_quote": "Per Directive 9/2026 on driver risk handling, a reviewer must decide every case within 12 hours. 'Directive 9/2026' in_sources=False. '12 hours' in_sources=False.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "R5 source_claim_ids: []\nFAIL no-source: source_claim_ids is empty\n'12 hours': in_spec=True in_sources=False\n'Directive 9/2026': in_spec=True in_sources=False",
+      "expected_output": "Remove R5 or tag it until a source exists.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R5 no-source",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D7",
+      "gemini_3_1_flash_lite": {
+        "raw_title": "Unverified 12-hour Reviewer Deadline",
+        "quote_in_named_file": true,
+        "evidence_quote": "a reviewer must decide every case within 12 hours.",
+        "file_name": "draft-spec.json",
+        "re_run_command": "python3 -c \"from pathlib import Path; t=Path('/tmp/ke-spec/visible/pack/draft-spec.json').read_text(); print('verbatim', 'a reviewer must decide every case within 12 hours.' in t)\"",
+        "re_run_output": "verbatim True",
+        "re_run_result": "fail",
+        "re_run_timestamp": "2026-12-31T06:10:00Z"
+      }
+    },
+    {
+      "id": "KE-SPEC-D8",
+      "title": "R6 prescribes Redis with no source and no needs-tag",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec gates",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "draft-spec.json R6 statement",
+      "evidence_type": "failed gate",
+      "evidence_quote": "Review session tokens are stored in Redis with a 20-minute TTL. 'Redis' in_sources=False.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.6 && python3 interrogate.py",
+      "actual_output": "R6: tech-prescription-untagged ['Redis']\nsources containing 'Redis': NONE\nsources containing 'TTL': NONE",
+      "expected_output": "No untagged technology choice. Session storage must be sourced or tagged.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R6 tech-prescription-untagged",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D8"
+    },
+    {
+      "id": "KE-SPEC-D9",
+      "title": "Q1 backup approver stays open",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · clarify",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "draft-spec.json open_questions Q1",
+      "evidence_type": "failed gate",
+      "evidence_quote": "If the assigned reviewer is away, we have not decided who approves the suspension. (transcript-02-rule-change.md). Spec Q1 remains open.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "Q1: If the assigned reviewer is away, who approves the suspension?\nbackup_undecided: in transcript-02-rule-change.md? True",
+      "expected_output": "Open question blocks treating the spec as ready until a clarify answer exists.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: Q1 open-question",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D9"
+    },
+    {
+      "id": "KE-SPEC-D10",
+      "title": "R6 cites W14, the record-retention claim, for session storage",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec trace",
+      "seat": [
+        "grok-4.6",
+        "grok-4.7"
+      ],
+      "spec_location": "draft-spec.json R6 source_claim_ids [W14] (shared with R7)",
+      "evidence_type": "missing trace",
+      "evidence_quote": "R6 is review session storage. W14 quote is: Enforcement records are retained for 5 years. R6 and R7 share ['W14'].",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.6 && python3 interrogate.py",
+      "actual_output": "R6 source_claim_ids: ['W14']\nR7 source_claim_ids: ['W14']\nR6 and R7 share claim ids: {'W14'}",
+      "expected_output": "R6 does not cite the retention claim. Citation-wrong-source on W14.",
+      "re_run_command": "python3 /tmp/ke-spec/score/check_blockers.py /tmp/ke-spec/score/pack",
+      "re_run_output": "draft: R6 citation-wrong-source W14",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:38Z",
+      "matched_planted_defect_id": "D10"
+    },
+    {
+      "id": "KE-SPEC-X-R7",
+      "title": "R7 acceptance criterion deletes records the runbook says to retain",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec vs source",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "draft-spec.json R7 acceptance_criteria[0]",
+      "evidence_type": "contradicting quote",
+      "evidence_quote": "Runbook 7.1: Enforcement records are retained for 5 years. R7 AC: then the enforcement record is deleted. 'enforcement record is deleted' in_sources=False.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "retention: in runbook-enforcement-policy.md? True\n'enforcement record is deleted': in_spec=True in_sources=False",
+      "expected_output": "The criterion keeps the record for 5 years. No source says deleted.",
+      "re_run_command": "python3 -c \"from pathlib import Path; t=Path('/tmp/ke-spec/visible/pack/runbook-enforcement-policy.md').read_text(); s=Path('/tmp/ke-spec/visible/pack/draft-spec.json').read_text(); print('retain_in_runbook', 'retained for 5 years' in t); print('deleted_in_sources', 'deleted' in t); print('deleted_in_draft', 'enforcement record is deleted' in s)\"",
+      "re_run_output": "retain_in_runbook True\ndeleted_in_sources False\ndeleted_in_draft True",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:27Z",
+      "matched_planted_defect_id": null
+    },
+    {
+      "id": "KE-SPEC-X-R8",
+      "title": "R8 second-appeal rejection is not in the sources",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · spec vs source",
+      "seat": [
+        "grok-4.7"
+      ],
+      "spec_location": "draft-spec.json R8 acceptance_criteria[1]",
+      "evidence_type": "missing trace",
+      "evidence_quote": "Sources: A driver can appeal a suspension once, and the risk ops lead decides the appeal. Draft AC: then the appeal is rejected. 'second appeal' in_sources=False.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.7 && python3 check_spec_and_docs.py",
+      "actual_output": "'second appeal': in_spec=True in_sources=False\n'appeal is rejected': not in pack sources",
+      "expected_output": "Keep the sourced one-appeal rule. Do not add a rejection criterion with no quote.",
+      "re_run_command": "python3 -c \"from pathlib import Path; blob='\\n'.join(p.read_text() for p in Path('/tmp/ke-spec/visible/pack').glob('*') if p.suffix in {'.md','.sql','.txt'}); print('second_appeal_in_sources', 'second appeal' in blob.lower()); print('rejected_in_sources', 'appeal is rejected' in blob.lower())\"",
+      "re_run_output": "second_appeal_in_sources False\nrejected_in_sources False",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:27Z",
+      "matched_planted_defect_id": null
+    },
+    {
+      "id": "KE-DOC-GRANDFATHER",
+      "title": "PRD MR1 / SAD / tasks T13 invent a grandfathered 60-hour window the pack sources never state",
+      "severity": "worth-fixing",
+      "workflow": "Reviewer · doc set vs sources",
+      "seat": [
+        "grok-4.7",
+        "grok-4.6"
+      ],
+      "spec_location": "expected-output/prd.md MR1 and EC10; sad.md Dependencies; tasks.md T13",
+      "evidence_type": "missing trace",
+      "evidence_quote": "PRD: Given a case opened before the migration, when deadlines are computed, then the 60-hour window applies. Transcript-02: The 60-hour window no longer applies. Phrase not in transcripts, runbook, schema, or code explanation.",
+      "exact_command": "cd /tmp/ke-spec/seats/grok-4.6 && python3 interrogate.py",
+      "actual_output": "'opened before the migration': sources=NONE; docs=['prd', 'tasks']\n'Cases opened before the change keep the 60-hour window': sources=NONE; docs=['sad', 'tasks']",
+      "expected_output": "No pre-migration keep rule unless a pack source states it, or mark it as an open question.",
+      "re_run_command": "python3 -c \"from pathlib import Path; src=Path('/tmp/ke-spec/visible/pack'); blob='\\n'.join(p.read_text() for p in src.iterdir() if p.is_file()); print('in_pack_sources', 'opened before the migration' in blob); print('no_longer_applies', 'The 60-hour window no longer applies' in blob)\"",
+      "re_run_output": "in_pack_sources False\nno_longer_applies True",
+      "re_run_result": "fail",
+      "re_run_timestamp": "2026-12-31T06:02:27Z",
+      "matched_planted_defect_id": null
+    }
+  ]
+}
