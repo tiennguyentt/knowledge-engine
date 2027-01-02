@@ -15,6 +15,7 @@ import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
@@ -33,8 +34,28 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-DEFAULT_BASE_URL = os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
-DEFAULT_MODEL = os.getenv("KNOWLEDGE_ENGINE_MODEL", "deepseek/deepseek-chat")
+FALLBACK_MODEL = "deepseek/deepseek-chat"
+FALLBACK_BASE_URL = "https://openrouter.ai/api/v1"
+MODELS_CONFIG = Path(__file__).resolve().parent.parent / "config" / "models.json"
+
+
+def load_llm_defaults(config_path: Path | None = None) -> tuple[str, str]:
+    path = config_path if config_path is not None else MODELS_CONFIG
+    if not path.is_file():
+        return FALLBACK_MODEL, FALLBACK_BASE_URL
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    writer = raw.get("writer") or {}
+    providers = raw.get("providers") or {}
+    model = writer.get("id") or FALLBACK_MODEL
+    provider = writer.get("provider") or "openrouter"
+    spec = providers.get(provider) or {}
+    base_url = spec.get("base_url") or spec.get("url") or FALLBACK_BASE_URL
+    return model, base_url
+
+
+DEFAULT_MODEL, DEFAULT_BASE_URL = load_llm_defaults()
+DEFAULT_MODEL = os.getenv("KNOWLEDGE_ENGINE_MODEL", DEFAULT_MODEL)
+DEFAULT_BASE_URL = os.getenv("LLM_BASE_URL", DEFAULT_BASE_URL)
 
 # Default (index 0) is a fast, reliable paid model: a live run makes ~8 sequential
 # calls, so responsiveness matters more than per-token cost. The ":free" tiers are

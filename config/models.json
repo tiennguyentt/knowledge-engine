@@ -1,0 +1,42 @@
+{
+  "writer": {
+    "id": "gemini-3.1-flash-lite",
+    "family": "google",
+    "provider": "gemini",
+    "tier": "free"
+  },
+  "judge": {
+    "id": "meta/Llama-4-Scout-17B-16E-Instruct",
+    "family": "meta",
+    "provider": "github-models",
+    "tier": "free"
+  },
+  "providers": {
+    "openrouter": {
+      "kind": "openai-compatible",
+      "base_url": "https://openrouter.ai/api/v1",
+      "key_env": "OPENROUTER_API_KEY"
+    },
+    "gemini": {
+      "kind": "gemini-generate-content",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "key_env": "GEMINI_API_KEY",
+      "key_header": "x-goog-api-key"
+    },
+    "github-models": {
+      "kind": "openai-chat",
+      "url": "https://models.github.ai/inference/chat/completions",
+      "key_env": "GITHUB_MODELS_TOKEN",
+      "auth": "bearer"
+    }
+  },
+  "limits": {
+    "input_tokens": 32000,
+    "output_tokens": 4000,
+    "run_tokens": 90000,
+    "sponsored_calls": 20,
+    "sponsored_daily_runs": 10,
+    "live_proof_calls_per_run": 40
+  },
+  "owner_paid_approval": false
+}
